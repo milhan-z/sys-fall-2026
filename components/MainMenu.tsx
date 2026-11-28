@@ -72,7 +72,7 @@ export default function MainMenu() {
       return;
     }
     setIntro("play");
-    const id = window.setTimeout(() => setIntro("done"), 1500);
+    const id = window.setTimeout(() => setIntro("done"), 1900);
     return () => window.clearTimeout(id);
   }, [entered, intro]);
 

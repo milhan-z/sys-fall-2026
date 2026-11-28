@@ -274,13 +274,13 @@ body {
   overflow: hidden;
   color: #fff;
   background: #1b2a90;
-  transition: background-color 600ms ease;
+  transition: background-color 380ms ease;
 }
 .boot-shots {
   position: absolute;
   inset: 0 0 calc(var(--band-h) - 30px);
   transition:
-    opacity 560ms ease,
+    opacity 380ms ease,
     transform 760ms var(--ease-out);
 }
 .boot-shot {
@@ -949,10 +949,10 @@ html.booting .chars {
   animation: line-drop 640ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
 }
 .menu[data-intro="play"] .title-line.l1 {
-  animation-delay: 200ms;
+  animation-delay: 420ms;
 }
 .menu[data-intro="play"] .title-line.l2 {
-  animation-delay: 380ms;
+  animation-delay: 600ms;
 }
 /* falls from above, squashes on landing, settles */
 @keyframes line-drop {
@@ -975,7 +975,7 @@ html.booting .chars {
   }
 }
 .menu[data-intro="play"] .pack-pill {
-  animation: pill-flip 380ms 860ms cubic-bezier(0.3, 0.8, 0.4, 1) both;
+  animation: pill-flip 380ms 1080ms cubic-bezier(0.3, 0.8, 0.4, 1) both;
 }
 .menu[data-intro="play"] .lockup-house {
   animation: menu-in 500ms var(--ease-out) both;
