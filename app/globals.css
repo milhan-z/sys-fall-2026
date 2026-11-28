@@ -2484,6 +2484,9 @@ html {
   width: min(100%, 720px);
   margin: 0 auto;
   display: grid;
+  /* minmax(0, 1fr): the action queue is a long nowrap row, and an auto
+     column would grow to its full length and push the cards off screen */
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 .live-top {
