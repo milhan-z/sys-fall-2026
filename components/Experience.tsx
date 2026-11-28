@@ -2,21 +2,22 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { site } from "@/data/site";
-import { loadMusic, onMusic, pause, play, playLoading, playTheme, type MusicState } from "@/lib/music";
+import { loadMusic, onMusic, pause, play, type MusicState } from "@/lib/music";
 import { pop } from "@/lib/sound";
 import Plumbob from "./Plumbob";
 import SimsType from "./SimsType";
 
 // The loading screen plays the semester back, like the game's newer loading
 // screens: one flashback after another under the See You Soon title, tips in
-// a blue band, and its own song until the guest presses Play.
+// a blue band. It starts by itself; the one tap is Play, which also starts
+// the Sims theme (browsers only allow sound that starts from a tap).
 const SHOTS = site.slides.filter((s) => s.bg && s.chars);
 const SHOT_MS = 1500;
 const LAP_MS = SHOTS.length * SHOT_MS; // every flashback shows once while loading
 const MAX_LOAD_MS = LAP_MS + 5000; // a slow network never traps anyone
 const soft = (src: string) => src.replace(/\.webp$/, "-soft.webp");
 
-type Phase = "intro" | "loading" | "ready" | "leaving" | "gone";
+type Phase = "loading" | "ready" | "leaving" | "gone";
 
 interface Ctx {
   entered: boolean;
@@ -36,7 +37,7 @@ export const useExperience = () => {
 const RSVP_KEY = "sys-fall-2026-rsvp";
 
 export default function Experience({ children }: { children: React.ReactNode }) {
-  const [phase, setPhase] = useState<Phase>("intro");
+  const [phase, setPhase] = useState<Phase>("loading");
   const [progress, setProgress] = useState(0);
   const [tip, setTip] = useState(0);
   const [tipOut, setTipOut] = useState(false);
@@ -48,6 +49,7 @@ export default function Experience({ children }: { children: React.ReactNode }) 
   const lockup = useRef<HTMLDivElement>(null);
   const shots = useRef<HTMLDivElement>(null);
   const ready = useRef({ fonts: false, page: false });
+  const playBtn = useRef<HTMLButtonElement>(null);
 
   // returning guests who already replied
   useEffect(() => {
@@ -71,7 +73,7 @@ export default function Experience({ children }: { children: React.ReactNode }) 
 
   useEffect(() => onMusic(setMusic), []);
 
-  // Everything starts loading at once, behind the Start button.
+  // Everything starts loading at once, while the flashbacks play.
   useEffect(() => {
     if (ytHost.current) loadMusic(ytHost.current);
     document.fonts?.ready.then(() => (ready.current.fonts = true));
@@ -115,6 +117,12 @@ export default function Experience({ children }: { children: React.ReactNode }) 
     };
   }, [phase]);
 
+  // Enter on a keyboard presses Play, but no focus ring shows on a phone.
+  useEffect(() => {
+    if (phase !== "ready") return;
+    playBtn.current?.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
+  }, [phase]);
+
   // once loaded, the flashbacks keep turning slowly behind the Play button
   useEffect(() => {
     if (phase !== "ready") return;
@@ -141,15 +149,9 @@ export default function Experience({ children }: { children: React.ReactNode }) 
     return () => ro.disconnect();
   }, [phase === "gone"]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const start = useCallback(() => {
-    pop("confirm");
-    playLoading();
-    setPhase("loading");
-  }, []);
-
   const enter = useCallback(() => {
     pop("confirm");
-    playTheme();
+    play();
     setPhase("leaving");
     const root = document.documentElement;
     requestAnimationFrame(() => root.classList.remove("booting"));
@@ -175,7 +177,7 @@ export default function Experience({ children }: { children: React.ReactNode }) 
         <div ref={boot} className="boot" data-phase={phase} role="dialog" aria-modal="true" aria-label="See You Soon, Fall 2026">
           <div ref={shots} className="boot-shots" aria-hidden="true">
             {SHOTS.map((s, i) => (
-              <div key={s.id} className={i === shot ? "boot-shot is-on" : "boot-shot"} data-intro={phase === "intro" || undefined}>
+              <div key={s.id} className={i === shot ? "boot-shot is-on" : "boot-shot"}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img className="boot-plate" src={soft(s.bg!)} alt="" style={{ objectPosition: s.focus }} />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -216,14 +218,6 @@ export default function Experience({ children }: { children: React.ReactNode }) 
                 aria-valuenow={Math.round(progress * 100)}
               />
             )}
-            {phase === "intro" && (
-              <div className="boot-ready">
-                <button className="boot-play slant" onClick={start} autoFocus>
-                  <SimsType k="start" />
-                </button>
-                <p className="boot-hint">Turn your sound on, there&apos;s music</p>
-              </div>
-            )}
             {phase === "loading" && (
               <>
                 <p className="boot-tip" data-out={tipOut}>
@@ -236,10 +230,10 @@ export default function Experience({ children }: { children: React.ReactNode }) 
             )}
             {(phase === "ready" || phase === "leaving") && (
               <div className="boot-ready">
-                <button className="boot-play slant" onClick={enter} autoFocus>
+                <button ref={playBtn} className="boot-play slant" onClick={enter}>
                   <SimsType k="play" />
                 </button>
-                <p className="boot-hint">Opens your invitation</p>
+                <p className="boot-hint">Turn your sound on, the Sims theme starts</p>
               </div>
             )}
             <span className="boot-bob" aria-hidden="true">

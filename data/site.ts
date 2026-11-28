@@ -221,7 +221,7 @@ export const site = {
       buddy: "Who's your GE buddy?",
       buddyHint: 'The GE buddy who helped you day to day, not your department buddy. For example "Najwa".',
       dietary: "Anything you don't eat?",
-      dietaryHint: 'Allergies, vegetarian, no pork, anything. Write "-" if you eat everything.',
+      dietaryHint: "Allergies, vegetarian, no pork. Leave it empty if you eat everything.",
       memory: "Your favorite photo for the memory wall",
       memoryHint: 'Paste a Google Drive link and set access to "Anyone with the link can view".',
     },
@@ -242,7 +242,6 @@ export const site = {
     volume: 45,
     // The loading screen plays "Take This", one of the base game's loading-screen
     // tracks, from the same official channel. The theme takes over on Play.
-    loading: { youtubeId: "574Vx_yxfLs", title: "Take This", volume: 40 },
   },
 
   loadingLines: [

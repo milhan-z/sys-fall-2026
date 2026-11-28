@@ -30,7 +30,6 @@ export function validateRsvp(v: RsvpInput): RsvpErrors {
   if (v.name.length < 2) e.name = "Enter your full name.";
   if (!v.studyProgram) e.studyProgram = "Enter your study program.";
   if (!v.buddy) e.buddy = "Enter your buddy's name.";
-  if (!v.dietary) e.dietary = "Write \"-\" if you eat everything.";
   if (v.memory && !/^https?:\/\/\S+$/i.test(v.memory)) e.memory = "Paste the full link, starting with https://";
   return e;
 }

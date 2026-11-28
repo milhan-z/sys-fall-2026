@@ -97,9 +97,9 @@ export default function Agenda() {
   const queue = useRef<HTMLOListElement>(null);
   useEffect(() => {
     const q = queue.current;
-    const el = q?.querySelector<HTMLElement>('[data-state="now"]');
+    const el = q?.querySelector<HTMLElement>('li[data-state="now"]');
     if (!q || !el) return;
-    q.scrollTo({ left: el.offsetLeft - 16, behavior: "smooth" });
+    q.scrollTo({ left: el.offsetLeft - (q.clientWidth - el.offsetWidth) / 2, behavior: "smooth" });
   }, [nowIdx]);
 
   return (
@@ -141,30 +141,31 @@ export default function Agenda() {
       </div>
 
       <div className="live-bottom">
-        {/* What's on now, like the Sim's current interaction */}
-        <article
-          className="now-card"
-          style={{ "--c": cc, "--on": inkOn(cc) } as React.CSSProperties}
+        {/* What's on now, the way the game shows a Sim's current action:
+            a round bubble that fills as it goes, the name beside it */}
+        <div
+          className="now"
+          style={{ "--c": cc, "--on": inkOn(cc), "--fill": cf } as React.CSSProperties}
           aria-live="polite"
         >
-          <span className="session-badge">{current.start}</span>
+          <span className="now-bubble" aria-hidden="true">
+            <b>{current.start}</b>
+          </span>
           <div className="now-text">
             <small>{doneAll ? "That's a wrap. Dag dag!" : "Now"}</small>
             <b>{current.title}</b>
             <time>
               {current.start} to {current.end}
             </time>
+            {current.note && <p>{current.note}</p>}
           </div>
-          <span className="capsule" aria-hidden="true">
-            <i style={{ "--fill": cf } as React.CSSProperties} />
-          </span>
-          {current.note && <p className="now-note">{current.note}</p>}
-        </article>
+        </div>
 
-        {/* The whole rundown as the game's action queue: swipe along, tap to jump */}
+        {/* The whole afternoon as the action queue: a row of bubbles on one
+            line that fills up as the party goes. Swipe along, tap to jump. */}
         <div className="queue">
           <p className="queue-head">{live ? "Following the real clock" : "Tap a session to jump there"}</p>
-          <ol className="sessions" ref={queue}>
+          <ol className="q" ref={queue}>
             {site.agenda.map((a, i) => {
               const s = toMinutes(a.start);
               const e = toMinutes(a.end);
@@ -172,17 +173,16 @@ export default function Agenda() {
               const state = i === nowIdx ? "now" : clock >= e ? "done" : "next";
               const c = EMOTION_COLOR[a.emotion];
               return (
-                <li key={a.start} data-state={state}>
-                  <button
-                    type="button"
-                    className="session press"
-                    onClick={() => jump(a.start)}
-                    aria-current={state === "now" ? "step" : undefined}
-                    style={{ "--c": c, "--on": inkOn(c), "--fill": state === "done" ? 1 : f } as React.CSSProperties}
-                  >
-                    <span className="session-time">{a.start}</span>
-                    <span className="session-title">{a.title}</span>
-                    <i aria-hidden="true" />
+                <li
+                  key={a.start}
+                  data-state={state}
+                  style={{ "--c": c, "--on": inkOn(c), "--fill": state === "done" ? 1 : state === "now" ? f : 0 } as React.CSSProperties}
+                >
+                  <button type="button" className="q-item" onClick={() => jump(a.start)} aria-current={state === "now" ? "step" : undefined}>
+                    <span className="q-bubble" aria-hidden="true">
+                      {a.start}
+                    </span>
+                    <span className="q-title">{a.title}</span>
                   </button>
                 </li>
               );

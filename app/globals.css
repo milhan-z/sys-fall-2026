@@ -238,9 +238,22 @@ body {
   transform: scale(0.96);
   filter: drop-shadow(0 1px 0 rgba(9, 60, 14, 0.35)) drop-shadow(0 4px 8px rgba(5, 20, 60, 0.25));
 }
+/* the keyboard ring follows the slanted shape instead of a square box */
 .slant:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 4px;
+  outline: none;
+}
+.slant::after {
+  content: "";
+  position: absolute;
+  inset: -5px -7px;
+  z-index: -2;
+  background: #fff;
+  clip-path: polygon(calc(var(--cut) + 2px) 0, 100% 0, calc(100% - var(--cut) - 2px) 100%, 0 100%);
+  opacity: 0;
+  transition: opacity 120ms;
+}
+.slant:focus-visible::after {
+  opacity: 1;
 }
 .slant.is-navy {
   color: #fff;
@@ -316,10 +329,6 @@ body {
 }
 .boot-shot.is-on .boot-chars {
   animation: boot-push-chars 2600ms linear both;
-}
-.boot-shot[data-intro] .boot-plate,
-.boot-shot[data-intro] .boot-chars {
-  animation-duration: 9s;
 }
 @keyframes boot-push {
   from {
@@ -1684,9 +1693,6 @@ html.booting .menu .enter {
   position: relative;
   z-index: 2;
 }
-.session .capsule > i {
-  transition: width 120ms linear;
-}
 .needs-panel {
   border-radius: 20px;
   background: rgba(255, 255, 255, 0.97);
@@ -1713,78 +1719,6 @@ html.booting .menu .enter {
   font-size: 0.76rem;
   color: var(--ink-soft);
 }
-.sessions {
-  margin: 0;
-  padding: 6px 0;
-  list-style: none;
-}
-@media (min-width: 760px) {
-  .sessions {
-    columns: 2;
-    column-gap: 0;
-  }
-}
-.session {
-  break-inside: avoid;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 4px 12px;
-  padding: 10px 16px;
-  border-bottom: 1px solid #eef3f9;
-  cursor: pointer;
-  transition: background 200ms;
-}
-.session:hover {
-  background: #f6f9fd;
-}
-.session[data-state="now"] {
-  background: #eef8e6;
-}
-.session-badge {
-  grid-row: span 2;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--c) 55%, #fff), var(--c));
-  color: var(--on, #fff);
-  box-shadow:
-    0 0 0 2.5px #fff,
-    0 3px 8px -3px rgba(9, 30, 76, 0.55);
-  font-size: 0.68rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.session-top {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--ink);
-}
-.session-top time {
-  flex: none;
-  font-size: 0.76rem;
-  font-weight: 500;
-  color: var(--label);
-  font-variant-numeric: tabular-nums;
-}
-.session .capsule {
-  height: 10px;
-}
-.session-note {
-  grid-column: 2;
-  margin: 2px 0 0;
-  font-size: 0.76rem;
-  color: var(--ink-soft);
-}
-.session[data-state="done"] .capsule > i {
-  --fill: 1;
-}
-
 /* The dark time-control pill, bottom left in the game */
 .clock {
   display: inline-flex;
@@ -2476,6 +2410,7 @@ html.has-modal body {
     opacity 300ms;
 }
 html.booting .hud,
+html[data-typing] .hud,
 .hud[data-hidden="true"] {
   transform: translateY(110%);
   opacity: 0;
@@ -2844,7 +2779,7 @@ html {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(180deg, rgba(8, 22, 60, 0.6) 0%, rgba(8, 22, 60, 0) 32%, rgba(8, 22, 60, 0) 42%, rgba(8, 18, 44, 0.82) 100%);
+  background: linear-gradient(180deg, rgba(8, 22, 60, 0.6) 0%, rgba(8, 22, 60, 0) 30%, rgba(8, 22, 60, 0) 40%, rgba(8, 18, 44, 0.74) 62%, rgba(6, 14, 38, 0.94) 100%);
 }
 .live-top,
 .live-bottom {
@@ -2870,154 +2805,6 @@ html {
 .live-bottom {
   gap: 12px;
 }
-.now-card {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 8px 12px;
-  padding: 14px 16px;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.97);
-  color: var(--ink);
-  box-shadow: 0 20px 40px -22px rgba(0, 10, 40, 0.9);
-}
-.now-card .session-badge {
-  grid-row: auto;
-  width: 50px;
-  height: 50px;
-  font-size: 0.74rem;
-}
-.now-text {
-  display: grid;
-  gap: 1px;
-  line-height: 1.2;
-}
-.now-text small {
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--label);
-}
-.now-text b {
-  font-size: 1.12rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-.now-text time {
-  font-size: 0.78rem;
-  color: var(--ink-soft);
-  font-variant-numeric: tabular-nums;
-}
-.now-card .capsule {
-  grid-column: 1 / -1;
-  height: 12px;
-}
-.now-card .capsule > i {
-  background: var(--c);
-  transition: width 120ms linear;
-}
-.now-note {
-  grid-column: 1 / -1;
-  margin: 0;
-  font-size: 0.82rem;
-  line-height: 1.4;
-  color: var(--ink-soft);
-}
-.queue {
-  padding: 10px 0 12px;
-  border-radius: 18px;
-  background: rgba(10, 18, 44, 0.72);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-}
-.queue-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 10px;
-  margin: 0;
-  padding: 0 14px 8px;
-  font-size: 0.72rem;
-  color: rgba(255, 255, 255, 0.7);
-}
-.queue-head span:first-child {
-  font-size: 0.86rem;
-  font-weight: 700;
-  color: #fff;
-}
-.queue .sessions {
-  display: flex;
-  gap: 8px;
-  padding: 0 14px;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scroll-padding: 0 14px;
-  scrollbar-width: none;
-  columns: auto;
-}
-.queue .sessions::-webkit-scrollbar {
-  display: none;
-}
-.queue .sessions li {
-  flex: none;
-  scroll-snap-align: start;
-}
-.queue .session {
-  display: grid;
-  grid-template-columns: none;
-  align-content: start;
-  gap: 4px;
-  width: 116px;
-  height: 100%;
-  padding: 8px 10px 10px;
-  border: 0;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.queue .session:hover {
-  background: rgba(255, 255, 255, 0.2);
-}
-.queue li[data-state="now"] .session {
-  background: #fff;
-  color: var(--ink);
-  box-shadow: inset 0 0 0 2px var(--c);
-}
-.queue li[data-state="done"] .session {
-  opacity: 0.55;
-}
-.session-time {
-  font-size: 0.7rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: color-mix(in srgb, var(--c) 70%, #fff);
-}
-.queue li[data-state="now"] .session-time {
-  color: color-mix(in srgb, var(--c) 70%, #0d2a55);
-}
-.session-title {
-  min-height: 2.4em;
-  font-size: 0.8rem;
-  font-weight: 600;
-  line-height: 1.2;
-}
-.queue .session > i {
-  position: relative;
-  height: 4px;
-  border-radius: 2px;
-  overflow: hidden;
-  background: rgba(127, 140, 170, 0.35);
-}
-.queue .session > i::after {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: calc(var(--fill, 0) * 100%);
-  background: var(--c);
-}
-
 /* Build Mode: the map takes whatever room the lot card leaves */
 @media (max-width: 859px) {
   .build > .scene-inner {
@@ -3374,63 +3161,6 @@ html {
   min-width: 0;
   margin: 0;
 }
-.now-card {
-  border-radius: 6px;
-  background: var(--cell);
-  box-shadow: var(--panel-drop);
-}
-.now-card .capsule {
-  height: 14px;
-}
-.queue {
-  padding: 0;
-  border-radius: 6px;
-  background: var(--cell-line);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  box-shadow: var(--panel-drop);
-  overflow: hidden;
-}
-.queue-head {
-  padding: 7px 12px;
-  background: var(--cell);
-  border-bottom: 2px solid var(--cell-line);
-  font-size: 0.74rem;
-  font-weight: 500;
-  color: var(--sims-blue);
-}
-.queue .sessions {
-  gap: 2px;
-  padding: 0;
-  scroll-padding: 0;
-  background: var(--cell-line);
-}
-.queue .session {
-  width: 112px;
-  border-radius: 0;
-  background: var(--cell);
-  color: var(--ink);
-  box-shadow: none;
-}
-.queue .session:hover {
-  background: #fff;
-}
-.queue li[data-state="now"] .session {
-  background: #fff;
-  box-shadow: inset 0 4px 0 var(--c);
-}
-.queue li[data-state="done"] .session {
-  opacity: 1;
-  color: #8a99b2;
-}
-.session-time,
-.queue li[data-state="now"] .session-time {
-  color: var(--sims-blue);
-}
-.queue li[data-state="done"] .session-time {
-  color: #9aa8bf;
-}
-
 /* Build Mode */
 .build .scene-head {
   color: var(--ink);
@@ -3655,4 +3385,200 @@ html {
 }
 .foot-big .st > i {
   margin-inline: auto;
+}
+
+/* Rundown, Live Mode: no panels. What's on now is the Sim's current action,
+   a round bubble that fills as it runs; the rest of the afternoon is the
+   action queue, bubbles strung along one line over the lot. */
+.now {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 14px;
+  text-shadow: 0 1px 10px rgba(0, 8, 30, 0.6);
+}
+.now-bubble {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  padding: 4px;
+  border-radius: 50%;
+  background: conic-gradient(#fff calc(var(--fill) * 1turn), rgba(255, 255, 255, 0.22) 0);
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.7);
+}
+.now-bubble b {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 28%, color-mix(in srgb, var(--c) 50%, #fff), var(--c) 70%);
+  color: var(--on, #fff);
+  font-size: 0.86rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-shadow: none;
+}
+.now-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  line-height: 1.2;
+}
+.now-text small {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--lime);
+}
+.now-text b {
+  font-size: clamp(1.25rem, 5.4vw, 1.6rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.now-text time {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.78);
+  font-variant-numeric: tabular-nums;
+}
+.now-text p {
+  margin: 4px 0 0;
+  font-size: 0.86rem;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.queue {
+  margin-top: 6px;
+}
+.queue-head {
+  margin: 0 0 8px;
+  font-size: 0.74rem;
+  color: rgba(255, 255, 255, 0.72);
+}
+.q {
+  --dot: 44px;
+  display: flex;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 2px var(--gutter) 4px;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding: 0 var(--gutter);
+  scrollbar-width: none;
+}
+.q::-webkit-scrollbar {
+  display: none;
+}
+.q li {
+  position: relative;
+  flex: none;
+  width: 88px;
+  scroll-snap-align: start;
+}
+/* the line the bubbles hang on: lime where the afternoon has gone by */
+.q li::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--dot) / 2 + 2px);
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--lime) calc(var(--fill) * 100%), rgba(255, 255, 255, 0.28) 0);
+}
+.q li:first-child::before {
+  left: 50%;
+}
+.q li:last-child::before {
+  right: 50%;
+}
+.q-item {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 2px 4px 4px;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.q-bubble {
+  display: grid;
+  place-items: center;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 28%, color-mix(in srgb, var(--c) 50%, #fff), var(--c) 70%);
+  color: var(--on, #fff);
+  box-shadow:
+    0 0 0 2.5px rgba(255, 255, 255, 0.9),
+    0 6px 12px -6px rgba(0, 0, 0, 0.7);
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition: transform 220ms var(--ease-pop), filter 220ms;
+}
+.q-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  min-height: 2.4em;
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-shadow: 0 1px 8px rgba(0, 8, 30, 0.7);
+}
+.q li[data-state="done"] .q-bubble {
+  filter: saturate(0.35) brightness(0.8);
+}
+.q li[data-state="done"] .q-title {
+  color: rgba(255, 255, 255, 0.6);
+}
+.q li[data-state="now"] .q-bubble {
+  transform: scale(1.14);
+  box-shadow:
+    0 0 0 3px var(--lime),
+    0 8px 16px -6px rgba(0, 0, 0, 0.75);
+}
+.q-item:hover .q-bubble {
+  transform: scale(1.08);
+}
+.q li[data-state="now"] .q-item:hover .q-bubble {
+  transform: scale(1.18);
+}
+.q-item:active .q-bubble {
+  transform: scale(0.94);
+}
+.q-item:focus-visible {
+  outline: none;
+}
+.q-item:focus-visible .q-bubble {
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 6px var(--gold);
+}
+.now-bubble,
+.q li::before {
+  transition: background 120ms linear;
+}
+@media (min-width: 760px) {
+  .q {
+    margin: 0;
+    padding-inline: 0;
+  }
+  .q li {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 84px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .q-bubble {
+    transition: none;
+  }
 }

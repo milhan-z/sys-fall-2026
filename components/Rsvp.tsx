@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { site } from "@/data/site";
 import { downloadIcs, googleCalendarUrl } from "@/lib/calendar";
 import {
@@ -18,6 +18,10 @@ import { useInView } from "./useInView";
 
 // One screen at a time: the form is split into short steps.
 const STEPS: (keyof RsvpInput)[][] = [["name", "studyProgram"], ["buddy", "dietary"], ["memory"]];
+
+// What's typed so far stays on the phone, so a reload or a closed tab
+// doesn't wipe the form. It's cleared once the RSVP is sent.
+const DRAFT_KEY = "sys-fall-2026-rsvp-draft";
 
 const EMPTY: RsvpInput = {
   name: "",
@@ -37,6 +41,97 @@ export default function Rsvp() {
   const [justSent, setJustSent] = useState(false);
   const [step, setStep] = useState(0);
   const last = step === STEPS.length - 1;
+  const form = useRef<HTMLFormElement>(null);
+  const restored = useRef(false);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (raw) {
+        const d = JSON.parse(raw) as { v?: Partial<RsvpInput>; step?: number };
+        if (d.v) setValues({ ...EMPTY, ...d.v });
+        if (typeof d.step === "number") setStep(Math.min(Math.max(0, d.step), STEPS.length - 1));
+      }
+    } catch {
+      /* storage blocked or old data */
+    }
+    restored.current = true;
+  }, []);
+
+  useEffect(() => {
+    if (!restored.current) return;
+    try {
+      const empty = Object.values(values).every((x) => !x.trim());
+      if (empty && step === 0) localStorage.removeItem(DRAFT_KEY);
+      else localStorage.setItem(DRAFT_KEY, JSON.stringify({ v: values, step }));
+    } catch {
+      /* storage blocked */
+    }
+  }, [values, step]);
+
+  // Phones: when the keyboard opens, keep the question and the Next button
+  // both above it, without the page jumping around.
+  const fit = useCallback(() => {
+    const vv = window.visualViewport;
+    const el = document.activeElement as HTMLElement | null;
+    const box = form.current;
+    if (!vv || !el || !box || !box.contains(el) || el.tagName !== "INPUT") return;
+    const field = el.closest(".field") ?? el;
+    const actions = box.querySelector(".dialog-actions");
+    const top = vv.offsetTop + 12;
+    const bottom = vv.offsetTop + vv.height - 12;
+    const fr = field.getBoundingClientRect();
+    const ar = actions?.getBoundingClientRect();
+    let delta = ar ? ar.bottom - bottom : 0; // bring the buttons up
+    delta = Math.min(delta, fr.top - top); // but never past the question
+    if (fr.bottom - delta > bottom) delta = fr.bottom - bottom;
+    if (fr.top - delta < top) delta = fr.top - top;
+    if (Math.abs(delta) > 4) window.scrollBy({ top: delta, behavior: "smooth" });
+  }, []);
+
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const root = document.documentElement;
+    const box = form.current;
+    if (!box) return;
+    let t = 0;
+    const later = () => {
+      window.clearTimeout(t);
+      t = window.setTimeout(fit, 120);
+    };
+    const onIn = (e: FocusEvent) => {
+      if ((e.target as HTMLElement).tagName !== "INPUT") return;
+      root.dataset.typing = "";
+      later();
+    };
+    const onOut = () => {
+      window.setTimeout(() => {
+        if (!box.contains(document.activeElement)) delete root.dataset.typing;
+      }, 80);
+    };
+    box.addEventListener("focusin", onIn);
+    box.addEventListener("focusout", onOut);
+    vv?.addEventListener("resize", later);
+    return () => {
+      box.removeEventListener("focusin", onIn);
+      box.removeEventListener("focusout", onOut);
+      vv?.removeEventListener("resize", later);
+      window.clearTimeout(t);
+      delete root.dataset.typing;
+    };
+  }, [fit, rsvpName]);
+
+  // Enter on the first question of a step goes to the second, like Next on a keyboard.
+  const onKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
+    const t = e.target as HTMLElement;
+    if (e.key !== "Enter" || t.tagName !== "INPUT") return;
+    const inputs = Array.from(t.closest(".form-step")?.querySelectorAll<HTMLInputElement>("input.input") ?? []);
+    const i = inputs.indexOf(t as HTMLInputElement);
+    if (i >= 0 && i < inputs.length - 1) {
+      e.preventDefault();
+      inputs[i + 1].focus();
+    }
+  };
 
   const next = () => {
     pop();
@@ -89,7 +184,7 @@ export default function Rsvp() {
       const res = await fetch("/api/rsvp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...clean, website }),
+        body: JSON.stringify({ ...clean, dietary: clean.dietary || "-", website }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) {
@@ -98,6 +193,11 @@ export default function Rsvp() {
         setJustSent(true);
         setValues(EMPTY);
         setStep(0);
+        try {
+          localStorage.removeItem(DRAFT_KEY);
+        } catch {
+          /* storage blocked */
+        }
         requestAnimationFrame(() =>
           document.getElementById("rsvp")?.scrollIntoView({ block: "start" }),
         );
@@ -200,7 +300,9 @@ export default function Rsvp() {
         ) : (
           <form
             className="dialog slide from-below"
+            ref={form}
             onSubmit={submit}
+            onKeyDown={onKeyDown}
             noValidate
           >
             <div className="dialog-head">
@@ -231,6 +333,8 @@ export default function Rsvp() {
               <Field id="name" label={f.name} error={errors.name}>
                 <input
                   id="rsvp-name"
+                  enterKeyHint="next"
+                  autoCapitalize="words"
                   className="input"
                   autoComplete="name"
                   value={values.name}
@@ -246,6 +350,7 @@ export default function Rsvp() {
               >
                 <input
                   id="rsvp-studyProgram"
+                  enterKeyHint="next"
                   className="input"
                   placeholder="Informatics"
                   value={values.studyProgram}
@@ -266,6 +371,8 @@ export default function Rsvp() {
               >
                 <input
                   id="rsvp-buddy"
+                  enterKeyHint="next"
+                  autoCapitalize="words"
                   className="input"
                   value={values.buddy}
                   onChange={update("buddy")}
@@ -275,14 +382,15 @@ export default function Rsvp() {
               </Field>
               <Field
                 id="dietary"
-                label={f.dietary}
+                label={`${f.dietary} (optional)`}
                 hint={f.dietaryHint}
                 error={errors.dietary}
               >
                 <input
                   id="rsvp-dietary"
+                  enterKeyHint="next"
                   className="input"
-                  placeholder="Vegetarian, no seafood, or -"
+                  placeholder="Vegetarian, no seafood"
                   value={values.dietary}
                   onChange={update("dietary")}
                   aria-invalid={!!errors.dietary}
@@ -299,6 +407,7 @@ export default function Rsvp() {
               >
                 <input
                   id="rsvp-memory"
+                  enterKeyHint="send"
                   className="input"
                   type="url"
                   inputMode="url"
