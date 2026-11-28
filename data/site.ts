@@ -231,7 +231,7 @@ export const site = {
   // screen falls back to drawn shapes.
   art: {
     cast: "/art/cast.webp" as string | null, // transparent PNG of the Sims standing on the stage
-    lot: "/art/lot.jpg" as string | null, // 3/4 cutaway of the venue lot, behind the schedule
+    lot: "/art/lot.webp" as string | null, // 3/4 cutaway of the venue lot, behind the schedule
   },
 
   music: {
