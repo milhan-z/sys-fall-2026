@@ -3470,6 +3470,11 @@ html {
 .q::-webkit-scrollbar {
   display: none;
 }
+/* the row runs off both edges softly, so a half bubble reads as "swipe" */
+.q {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent);
+}
 .q li {
   position: relative;
   flex: none;
