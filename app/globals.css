@@ -3582,3 +3582,9 @@ html {
     transition: none;
   }
 }
+
+/* While the keyboard is up, the page scrolls freely so the question and the
+   Next button can sit above it; snapping comes back once typing stops. */
+html[data-typing] {
+  scroll-snap-type: none;
+}
