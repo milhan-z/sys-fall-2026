@@ -187,82 +187,180 @@ body {
   transform: none;
 }
 
-/* ── Loading screen ────────────────────────────────────────────────────── */
-.boot {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: grid;
-  grid-template-rows: 1fr auto;
-  padding: max(28px, env(safe-area-inset-top)) var(--gutter) max(34px, env(safe-area-inset-bottom));
-  color: #fff;
-  background:
-    radial-gradient(90% 60% at 50% 42%, rgba(80, 176, 255, 0.45), transparent 70%),
-    linear-gradient(180deg, #0f4fae 0%, #0c3a8a 55%, #082a66 100%);
-  transition:
-    opacity 520ms var(--ease-out),
-    transform 620ms var(--ease-out);
+/* Game lettering: small caps baked into a mask, painted with currentColor. */
+.st {
+  display: block;
+  max-width: 100%;
+  line-height: 0;
 }
-.boot::before {
-  /* the faint diamond lattice behind the game's loading screen */
+.st > i {
+  display: block;
+  width: calc(var(--st-w) * 1em);
+  max-width: 100%;
+  aspect-ratio: var(--st-ar);
+  background: currentColor;
+  -webkit-mask: var(--st-src) 0 0 / 100% 100% no-repeat;
+  mask: var(--st-src) 0 0 / 100% 100% no-repeat;
+}
+
+/* The game's slanted call-to-action, like Resume Play on the main menu:
+   a lime bar with both ends cut on the same angle. */
+.slant {
+  --cut: 12px;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 calc(var(--cut) + 18px);
+  border: 0;
+  background: none;
+  color: #0c4410;
+  font-size: 1.05rem;
+  text-decoration: none;
+  cursor: pointer;
+  filter: drop-shadow(0 3px 0 rgba(9, 60, 14, 0.35)) drop-shadow(0 10px 14px rgba(5, 20, 60, 0.28));
+  transition: transform 160ms var(--ease-pop), filter 160ms var(--ease-out);
+}
+.slant::before {
   content: "";
   position: absolute;
   inset: 0;
-  opacity: 0.09;
-  background-image:
-    linear-gradient(60deg, #fff 1px, transparent 1px),
-    linear-gradient(-60deg, #fff 1px, transparent 1px);
-  background-size: 46px 80px;
-  mask-image: radial-gradient(70% 60% at 50% 45%, #000, transparent 80%);
+  z-index: -1;
+  background: linear-gradient(180deg, #a6f25a 0%, #6fdc2f 55%, #52c41f 100%);
+  clip-path: polygon(var(--cut) 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%);
 }
-.boot[data-phase="leaving"] {
-  opacity: 0;
-  transform: scale(1.06);
-  pointer-events: none;
+.slant:hover {
+  transform: translateY(-1px);
 }
-.boot-center {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  text-align: center;
-  gap: 6px;
+.slant:active {
+  transform: scale(0.96);
+  filter: drop-shadow(0 1px 0 rgba(9, 60, 14, 0.35)) drop-shadow(0 4px 8px rgba(5, 20, 60, 0.25));
 }
-.boot-presents {
-  margin: 18px 0 0;
-  font-size: 0.82rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  color: rgba(255, 255, 255, 0.78);
+.slant:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
 }
-.boot-title {
-  margin: 0;
-  font-size: clamp(2.6rem, 12vw, 4.6rem);
-  line-height: 0.92;
-  font-weight: 700;
-  letter-spacing: -0.035em;
+.slant.is-navy {
+  color: #fff;
 }
-.boot-edition {
-  margin-top: 10px;
-  padding: 6px 14px;
+.slant.is-navy::before {
+  background: linear-gradient(180deg, #2f46c9, #1d2f9c);
+}
+
+/* Light blue pill tags, as on the main menu's event cards */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px 4px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
-  font-size: 0.85rem;
+  background: #cfe2ff;
+  color: #173f8a;
+  font-size: 0.74rem;
   font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
 }
-.boot-foot {
-  position: relative;
+
+/* ── Loading screen ────────────────────────────────────────────────────────
+   The game's newer loading screen: a scene fills the screen, the tip sits in
+   a blue band along the bottom, and the plumbob spins in the corner. */
+.boot {
+  --band-h: max(150px, 21svh);
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  color: #fff;
+  background: #1b2a90;
+  transition: background-color 600ms ease;
+}
+.boot-shots {
+  position: absolute;
+  inset: 0 0 calc(var(--band-h) - 30px);
+  transition:
+    opacity 560ms ease,
+    transform 760ms var(--ease-out);
+}
+.boot-shot {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+.boot-shot.is-on {
+  opacity: 1;
+}
+.boot-plate {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.boot-chars {
+  position: absolute;
+  left: 50%;
+  bottom: -2%;
+  width: min(112vw, 76svh, 680px);
+  height: auto;
+  translate: -50% 0;
+}
+.boot-shot.is-on .boot-plate,
+.boot-shot.is-on .boot-chars {
+  animation: boot-push 3400ms linear both;
+}
+.boot-shot.is-on .boot-chars {
+  animation-name: boot-push-chars;
+}
+@keyframes boot-push {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.09);
+  }
+}
+@keyframes boot-push-chars {
+  from {
+    transform: translateY(1.5%) scale(1);
+  }
+  to {
+    transform: translateY(0) scale(1.035);
+  }
+}
+.boot-band {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--band-h);
   display: grid;
+  align-content: center;
   justify-items: center;
-  gap: 14px;
-  min-height: 120px;
-  align-content: end;
+  padding: 34px 76px max(18px, env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(36, 54, 186, 0) 0, #2a3dc2 30px, #2337b3 55%, #1a2a93 100%);
+  transition: transform 460ms cubic-bezier(0.5, 0, 0.75, 0);
+}
+.boot-progress {
+  position: absolute;
+  top: 30px;
+  left: 0;
+  height: 3px;
+  width: calc(var(--p) * 100%);
+  background: linear-gradient(90deg, #7ee04a, #b6f36a);
+  transition: width 200ms linear, opacity 300ms;
+}
+.boot[data-phase="ready"] .boot-progress {
+  opacity: 0;
 }
 .boot-tip {
   margin: 0;
-  font-size: 0.95rem;
-  font-weight: 400;
-  color: rgba(255, 255, 255, 0.9);
+  max-width: 30ch;
+  text-align: center;
+  font-size: 0.92rem;
+  font-weight: 500;
+  line-height: 1.35;
   transition:
     opacity 240ms,
     transform 240ms;
@@ -272,48 +370,53 @@ body {
 }
 .boot-tip[data-out="true"] {
   opacity: 0;
-  transform: translateY(-6px);
+  transform: translateY(-5px);
 }
-.boot-bar {
-  width: min(280px, 70vw);
-  height: 6px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.18);
-  overflow: hidden;
+.boot-bob {
+  position: absolute;
+  right: 18px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  filter: drop-shadow(0 0 10px rgba(120, 255, 120, 0.35));
 }
-.boot-bar > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #8ee35a, var(--plumbob));
-  transition: width 200ms linear;
+.boot-ready {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
 }
 .boot-play {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: #fff;
-  font: 700 1.25rem/1 var(--font);
-  cursor: pointer;
-  animation: rise 420ms var(--ease-pop) both;
-}
-.boot-play .round {
-  width: 72px;
-  height: 72px;
-}
-.boot-play .round svg {
-  width: 30px;
-  height: 30px;
-  margin-left: 4px;
+  min-height: 54px;
+  padding-inline: 46px;
+  font-size: 1.5rem;
+  animation: play-in 520ms var(--ease-pop) both;
 }
 .boot-hint {
   margin: 0;
-  font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.7);
-  animation: rise 420ms 80ms var(--ease-out) both;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.78);
+  animation: rise 420ms 160ms var(--ease-out) both;
+}
+@keyframes play-in {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+.boot[data-phase="leaving"] {
+  pointer-events: none;
+  background-color: transparent;
+}
+.boot[data-phase="leaving"] .boot-band {
+  transform: translateY(105%);
+}
+.boot[data-phase="leaving"] .boot-shots {
+  opacity: 0;
+  transform: scale(1.06);
+}
+@media (prefers-reduced-motion: reduce) {
+  .boot-shot.is-on .boot-plate,
+  .boot-shot.is-on .boot-chars {
+    animation: none;
+  }
 }
 @keyframes rise {
   from {
@@ -800,7 +903,6 @@ html.booting .chars {
   /* the picture is 1207x537; this keeps the old title's size on every phone */
   width: clamp(13.3rem, 70vw, 28rem);
   filter: drop-shadow(0 12px 22px rgba(8, 4, 36, 0.5));
-  animation: title-in 700ms var(--ease-pop) both;
 }
 .pack-title-stack {
   display: grid;
@@ -815,6 +917,68 @@ html.booting .chars {
 }
 .pack-title-img.is-on {
   opacity: 1;
+}
+/* Before the first scene change the title swaps without a fade, so the intro
+   copy hands over to the real one with no flicker. */
+.menu[data-moved="false"] .pack-title-img {
+  transition: none;
+}
+.menu[data-intro="wait"] .pack-title-img,
+.menu[data-intro="play"] .pack-title-img {
+  opacity: 0;
+}
+.title-intro {
+  grid-area: 1 / 1;
+  display: grid;
+}
+.title-line {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: auto;
+  opacity: 0;
+}
+.title-line.l1 {
+  clip-path: inset(0 0 53% 0);
+  transform-origin: 50% 46%;
+}
+.title-line.l2 {
+  clip-path: inset(46% 0 0 0);
+  transform-origin: 50% 98%;
+}
+.menu[data-intro="play"] .title-line {
+  animation: line-drop 640ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+.menu[data-intro="play"] .title-line.l1 {
+  animation-delay: 200ms;
+}
+.menu[data-intro="play"] .title-line.l2 {
+  animation-delay: 380ms;
+}
+/* falls from above, squashes on landing, settles */
+@keyframes line-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-70%) scale(1.18);
+  }
+  35% {
+    opacity: 1;
+  }
+  58% {
+    transform: translateY(2%) scale(1.04, 0.9);
+  }
+  78% {
+    transform: translateY(-1%) scale(0.99, 1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.menu[data-intro="play"] .pack-pill {
+  animation: pill-flip 380ms 860ms cubic-bezier(0.3, 0.8, 0.4, 1) both;
+}
+.menu[data-intro="play"] .lockup-house {
+  animation: menu-in 500ms var(--ease-out) both;
 }
 @keyframes title-in {
   from {
@@ -2162,12 +2326,6 @@ html.booting .hud,
 }
 .send {
   white-space: nowrap;
-}
-.boot-play:focus-visible {
-  outline: none;
-}
-.boot-play:focus-visible .round {
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55), 0 0 0 7px rgba(246, 194, 52, 0.85);
 }
 .hud.is-away {
   transform: translateY(110%);

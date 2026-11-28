@@ -5,6 +5,12 @@ import { site } from "@/data/site";
 import { loadMusic, onMusic, pause, play, type MusicState } from "@/lib/music";
 import { pop } from "@/lib/sound";
 import Plumbob from "./Plumbob";
+import SimsType from "./SimsType";
+
+// The loading screen takes turns through the flashback scenes, like the
+// game's newer loading screens: a full-screen scene, tips in a blue band.
+const SHOTS = site.slides.filter((s) => s.bg && s.chars);
+const SHOT_MS = 2400;
 
 interface Ctx {
   entered: boolean;
@@ -30,6 +36,7 @@ export default function Experience({ children }: { children: React.ReactNode }) 
   const [progress, setProgress] = useState(0.06);
   const [tip, setTip] = useState(0);
   const [tipOut, setTipOut] = useState(false);
+  const [shot, setShot] = useState(0);
   const [music, setMusic] = useState<MusicState>("idle");
   const [rsvpName, setRsvpNameState] = useState<string | null>(null);
   const ytHost = useRef<HTMLDivElement>(null);
@@ -98,7 +105,15 @@ export default function Experience({ children }: { children: React.ReactNode }) 
         setTip((i) => (i + 1) % site.loadingLines.length);
         setTipOut(false);
       }, 260);
-    }, 1500);
+    }, 1800);
+    return () => window.clearInterval(id);
+  }, [phase]);
+
+  // take turns through the scenes until the guest presses Play
+  useEffect(() => {
+    if (phase === "gone" || phase === "leaving" || SHOTS.length < 2) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(() => setShot((i) => (i + 1) % SHOTS.length), SHOT_MS);
     return () => window.clearInterval(id);
   }, [phase]);
 
@@ -110,7 +125,7 @@ export default function Experience({ children }: { children: React.ReactNode }) 
     requestAnimationFrame(() => root.classList.remove("booting"));
     window.setTimeout(() => {
       setPhase("gone");
-    }, 900);
+    }, 760);
   }, []);
 
   const toggleMusic = useCallback(() => {
@@ -129,47 +144,42 @@ export default function Experience({ children }: { children: React.ReactNode }) 
 
       {phase !== "gone" && (
         <div className="boot" data-phase={phase} role="dialog" aria-modal="true" aria-label="Loading the invitation">
-          <div className="boot-center">
-            <Plumbob size={92} speed={phase === "loading" ? 120 : 80} />
-            <p className="boot-presents">{site.household} presents</p>
-            <h1 className="boot-title">
-              {site.title[0]}
-              <br />
-              {site.title[1]}
-            </h1>
-            <span className="boot-edition">{site.edition}</span>
+          <div className="boot-shots" aria-hidden="true">
+            {SHOTS.map((sl, i) => (
+              <div key={sl.id} className={i === shot ? "boot-shot is-on" : "boot-shot"}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className="boot-plate" src={sl.bg!} alt="" style={{ objectPosition: sl.focus }} loading={i < 2 ? "eager" : "lazy"} />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className="boot-chars" src={sl.chars!} alt="" loading={i < 2 ? "eager" : "lazy"} />
+              </div>
+            ))}
           </div>
 
-          <div className="boot-foot">
+          <div className="boot-band">
+            <i
+              className="boot-progress"
+              style={{ "--p": progress } as React.CSSProperties}
+              role="progressbar"
+              aria-label="Loading"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(progress * 100)}
+            />
             {phase === "loading" ? (
-              <>
-                <p className="boot-tip" data-out={tipOut} aria-live="polite">
-                  {line}
-                </p>
-                <div
-                  className="boot-bar"
-                  role="progressbar"
-                  aria-label="Loading"
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={Math.round(progress * 100)}
-                >
-                  <span style={{ width: `${progress * 100}%` }} />
-                </div>
-              </>
+              <p className="boot-tip" data-out={tipOut} aria-live="polite">
+                {line}
+              </p>
             ) : (
-              <>
-                <button className="boot-play" onClick={enter} autoFocus>
-                  <span className="round is-go press" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M7 4.5v15l13-7.5z" />
-                    </svg>
-                  </span>
-                  Play
+              <div className="boot-ready">
+                <button className="boot-play slant" onClick={enter} autoFocus>
+                  <SimsType k="play" />
                 </button>
                 <p className="boot-hint">Sound on for the full experience</p>
-              </>
+              </div>
             )}
+            <span className="boot-bob" aria-hidden="true">
+              <Plumbob size={40} speed={phase === "loading" ? 140 : 60} bob={false} />
+            </span>
           </div>
         </div>
       )}

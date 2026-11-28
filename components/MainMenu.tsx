@@ -62,6 +62,19 @@ export default function MainMenu() {
   const lockup = useRef<HTMLDivElement>(null);
   const foot = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLSpanElement>(null);
+  // "play" while the title drops in after the guest presses Play, then "done"
+  const [intro, setIntro] = useState<"wait" | "play" | "done">("wait");
+
+  useEffect(() => {
+    if (!entered || intro !== "wait") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setIntro("done");
+      return;
+    }
+    setIntro("play");
+    const id = window.setTimeout(() => setIntro("done"), 1500);
+    return () => window.clearTimeout(id);
+  }, [entered, intro]);
 
   // Lay the Sims out between the title and the buttons, whatever the phone:
   // their heads start just under the pill and stay clear of the buttons.
@@ -212,6 +225,7 @@ export default function MainMenu() {
       data-running={running}
       data-dir={dir > 0 ? "next" : "prev"}
       data-moved={moved}
+      data-intro={intro}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
@@ -259,7 +273,7 @@ export default function MainMenu() {
         <div className="scene-scrim" />
       </div>
 
-      <div ref={lockup} className="lockup enter" style={{ "--i": 0 } as React.CSSProperties}>
+      <div ref={lockup} className="lockup">
         <p className="lockup-house">
           <span className="lockup-bob">
             <Plumbob size={13} speed={90} bob={false} />
@@ -271,6 +285,16 @@ export default function MainMenu() {
           {/* The headline is lettered in the game's own typeface, baked into
               one picture per scene colour, so no font file ships with the site. */}
           <span ref={titleRef} className="pack-title-stack" aria-hidden="true">
+            {/* First time in, the two lines of the name drop onto the stage
+                one after the other, the way the game's logo lands. */}
+            {intro !== "done" && (
+              <span className="title-intro">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className="title-line l1" src="/art/title-farewell.webp" alt="" width={1207} height={537} />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className="title-line l2" src="/art/title-farewell.webp" alt="" width={1207} height={537} />
+              </span>
+            )}
             {slides.map((sl, i) => (
               // eslint-disable-next-line @next/next/no-img-element
               <img
