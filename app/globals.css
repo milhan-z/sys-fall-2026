@@ -2030,6 +2030,7 @@ html.booting .menu .enter {
 }
 .album-dialog {
   width: min(92vw, 560px);
+  margin: auto; /* the reset zeroes it, which pinned the album to the top corner */
   max-height: 88vh;
   padding: 0;
   border: 0;
@@ -2137,7 +2138,7 @@ html.has-modal body {
   overflow: hidden;
 }
 .photo-viewer::backdrop {
-  background: rgba(6, 8, 24, 0.94);
+  background: rgb(6, 8, 24);
 }
 .photo-viewer[open] {
   animation: viewer-in 220ms ease both;
@@ -2209,7 +2210,8 @@ html.has-modal body {
   margin-top: -22px;
   border: 0;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(6, 8, 24, 0.55);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22);
   color: #fff;
   cursor: pointer;
 }
@@ -2225,11 +2227,6 @@ html.has-modal body {
 .viewer-arrow:disabled {
   opacity: 0;
   pointer-events: none;
-}
-@media (hover: none) {
-  .viewer-arrow {
-    background: rgba(255, 255, 255, 0.1);
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .album-dialog[open],
