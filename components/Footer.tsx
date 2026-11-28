@@ -1,9 +1,12 @@
 import { site } from "@/data/site";
+import SimsType from "./SimsType";
 
 export default function Footer() {
   return (
     <footer className="foot">
-      <p className="foot-big">Dag dag!</p>
+      <p className="foot-big">
+        <SimsType k="foot" />
+      </p>
       <p className="foot-sub">See you on {site.event.dateLabel.replace(" 2026", "")}.</p>
       <p>
         {site.household}, Institut Teknologi Sepuluh Nopember.

@@ -3,6 +3,8 @@
 import { useRef, useState } from "react";
 import { site } from "@/data/site";
 import { pop } from "@/lib/sound";
+import SimsType from "./SimsType";
+import type { UiTypeKey } from "@/data/ui-type";
 import { useInView } from "./useInView";
 
 type Album = (typeof site.memories.albums)[number];
@@ -13,7 +15,6 @@ function coverFor(id: string) {
   return { bg: s?.bg ?? null, chars: s?.chars ?? null };
 }
 
-const TILT = [-2, 1.5, -1, 2, -1.5];
 
 export default function Memories() {
   const albums = site.memories.albums as readonly Album[];
@@ -27,27 +28,37 @@ export default function Memories() {
     dlg.current?.showModal();
   };
 
+  const track = useRef<HTMLDivElement>(null);
+  const [page, setPage] = useState(0);
+  const step = (d: 1 | -1) => {
+    const t = track.current;
+    const card = t?.querySelector<HTMLElement>(".album");
+    if (!t || !card) return;
+    pop();
+    t.scrollBy({ left: d * (card.offsetWidth + 12), behavior: "smooth" });
+  };
+  const onScroll = () => {
+    const t = track.current;
+    const card = t?.querySelector<HTMLElement>(".album");
+    if (!t || !card) return;
+    setPage(Math.round(t.scrollLeft / (card.offsetWidth + 12)));
+  };
+
   return (
     <section ref={ref} id="memories" className="scene gallery" data-in={inView} aria-labelledby="memories-title">
       <div className="scene-inner">
-        <h2 id="memories-title" className="scene-title">
-          Memories
+        <h2 id="memories-title" className="scene-head">
+          <SimsType k="memories" />
         </h2>
-        <p className="gallery-lede slide" style={{ "--i": 2 } as React.CSSProperties}>
-          One album for every flashback this semester.
-        </p>
+        <p className="gallery-lede">One album for every flashback this semester.</p>
 
-        <div className="albums slide from-below" style={{ "--i": 3 } as React.CSSProperties}>
-          {albums.map((a, i) => {
+        {/* The albums, as the main menu's event cards */}
+        <div className="albums" ref={track} onScroll={onScroll}>
+          {albums.map((a) => {
             const c = coverFor(a.id);
             const filled = a.photos.filter((p) => p.src).length;
             return (
-              <button
-                key={a.id}
-                className="album press"
-                style={{ "--tint": a.tint, "--r": `${TILT[i % TILT.length]}deg` } as React.CSSProperties}
-                onClick={() => show(a)}
-              >
+              <button key={a.id} className="album" onClick={() => show(a)}>
                 <span className="album-cover" aria-hidden="true">
                   {c.bg && (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -58,17 +69,34 @@ export default function Memories() {
                     <img className="album-chars" src={c.chars} alt="" loading="lazy" />
                   )}
                 </span>
-                <span className="album-label">
-                  <b>{a.title}</b>
-                  <small>{filled ? `${filled} photos` : "Photos coming soon"}</small>
+                <span className="album-body">
+                  <span className="album-tags">
+                    <span className="tag">Flashback</span>
+                    <span className="tag">{filled ? `${filled} photos` : "Photos soon"}</span>
+                  </span>
+                  <SimsType k={a.id as UiTypeKey} className="album-title" />
                 </span>
               </button>
             );
           })}
         </div>
 
-        <a className="chip is-solid press gallery-cta slide" style={{ "--i": 4 } as React.CSSProperties} href="#rsvp" onClick={() => pop()}>
-          Send your favorite photo with your RSVP
+        <div className="pager">
+          <button className="pager-btn press" aria-label="Previous album" onClick={() => step(-1)} disabled={page <= 0}>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.7 5.3 16.1 6.7 10.8 12l5.3 5.3-1.4 1.4L8 12z" /></svg>
+          </button>
+          <span className="pager-pill" aria-hidden="true">
+            {albums.map((a, i) => (
+              <i key={a.id} data-on={i === page} />
+            ))}
+          </span>
+          <button className="pager-btn press" aria-label="Next album" onClick={() => step(1)} disabled={page >= albums.length - 1}>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.3 5.3 7.9 6.7 13.2 12l-5.3 5.3 1.4 1.4L16 12z" /></svg>
+          </button>
+        </div>
+
+        <a className="slant gallery-cta" href="#rsvp" onClick={() => pop("confirm")}>
+          <SimsType k="photo" />
         </a>
       </div>
 

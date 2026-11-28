@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { EMOTION_COLOR, inkOn, site } from "@/data/site";
 import { jakartaNow, toMinutes } from "@/lib/calendar";
 import Glyph from "./Glyph";
+import SimsType from "./SimsType";
 import { useInView } from "./useInView";
 import { pop } from "@/lib/sound";
 
@@ -108,10 +109,10 @@ export default function Agenda() {
         <img className="lot-img" src={site.art.lot} alt="" loading="lazy" />
       )}
       <div className="live-top">
-        <h2 id="rundown-title" className="scene-title slide" style={{ "--i": 1 } as React.CSSProperties}>
-          How the afternoon goes
+        <h2 id="rundown-title" className="scene-head">
+          <SimsType k="rundown" />
         </h2>
-        <div className="clock slide" style={{ "--i": 2 } as React.CSSProperties} role="group" aria-label="Party clock">
+        <div className="clock" role="group" aria-label="Party clock">
           <span className="clock-time">
             <b>{fmt(clock)}</b>
             <small>{live ? "Live, WIB" : "Sat 19 Dec, WIB"}</small>
@@ -142,8 +143,8 @@ export default function Agenda() {
       <div className="live-bottom">
         {/* What's on now, like the Sim's current interaction */}
         <article
-          className="now-card slide from-below"
-          style={{ "--i": 3, "--c": cc, "--on": inkOn(cc) } as React.CSSProperties}
+          className="now-card"
+          style={{ "--c": cc, "--on": inkOn(cc) } as React.CSSProperties}
           aria-live="polite"
         >
           <span className="session-badge">{current.start}</span>
@@ -161,11 +162,8 @@ export default function Agenda() {
         </article>
 
         {/* The whole rundown as the game's action queue: swipe along, tap to jump */}
-        <div className="queue slide from-below" style={{ "--i": 4 } as React.CSSProperties}>
-          <p className="queue-head">
-            <span>Rundown</span>
-            <span>{live ? "Following the real clock" : "Tap a session to jump there"}</span>
-          </p>
+        <div className="queue">
+          <p className="queue-head">{live ? "Following the real clock" : "Tap a session to jump there"}</p>
           <ol className="sessions" ref={queue}>
             {site.agenda.map((a, i) => {
               const s = toMinutes(a.start);

@@ -1,18 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { EMOTION_COLOR, site } from "@/data/site";
+import { site } from "@/data/site";
 import { jakartaNow } from "@/lib/calendar";
-import Glyph, { type GlyphName } from "./Glyph";
+import Glyph from "./Glyph";
+import Plumbob from "./Plumbob";
+import SimsType from "./SimsType";
 import { useInView } from "./useInView";
 
 const DAY = 86_400_000;
-const TRAIT_GLYPH: Record<string, GlyphName> = {
-  "Live band": "music",
-  "Gift exchange": "gift",
-  Games: "dice",
-  Certificates: "medal",
-};
 
 function socialNeed(now: number) {
   const start = new Date(site.event.start).getTime();
@@ -44,66 +40,72 @@ export default function EventProfile() {
   return (
     <section ref={ref} id="details" className="scene cas" data-in={inView} aria-labelledby="details-title">
       <div className="scene-inner cas-grid">
-        <article className="sheet" aria-labelledby="details-title">
-          <h2 id="details-title" className="sheet-title">
-            {e.dateLabel}
-          </h2>
-          <dl className="facts">
-            <div className="fact">
-              <dt>Time</dt>
-              <dd>{e.timeLabel}</dd>
-            </div>
-            <div className="fact">
-              <dt>Place</dt>
-              <dd>{e.place}</dd>
-            </div>
-            <div className="fact">
-              <dt>Dress code</dt>
-              <dd>{e.dresscode}</dd>
-            </div>
-          </dl>
-          <div className="sheet-need">
-            <div className="need">
-              <span className="need-badge">
-                <Glyph name="social" />
-              </span>
-              <span className="need-label">
-                Social
-                <span>{need?.label ?? " "}</span>
-              </span>
-              <span
-                className="capsule"
-                role="meter"
-                aria-label="Days until the party"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={Math.round((need?.fill ?? 0) * 100)}
-                aria-valuetext={need?.label}
-              >
-                <i style={{ "--fill": fill, "--c": needColor(need?.fill ?? 0) } as React.CSSProperties} />
-              </span>
-            </div>
-            {need?.note && <p>{need.note}</p>}
-          </div>
-        </article>
+        {/* The name tab from Create a Sim, docked to the top-left corner */}
+        <h2 id="details-title" className="cas-tab">
+          <span className="cas-tab-bob" aria-hidden="true">
+            <Plumbob size={22} speed={70} bob={false} />
+          </span>
+          <SimsType k="invited" />
+        </h2>
 
-        <div>
-          <div className="aspiration">
-            <span className="aspiration-icon">
-              <Glyph name="star" />
-            </span>
-            <p>
-              Aspiration
-              <b>{e.aspiration}</b>
-            </p>
+        {/* Laid out like the needs panel: white cells split by thin grey lines */}
+        <dl className="cells">
+          <div className="cell is-wide">
+            <dt>Date</dt>
+            <dd className="cell-lead">{e.dateLabel}</dd>
           </div>
-
-          <ul className="traits" aria-label="Traits">
-            {e.traits.map((t) => (
-              <li key={t.label} className="trait">
-                <span className="hex" style={{ "--c": EMOTION_COLOR[t.emotion] } as React.CSSProperties}>
-                  <Glyph name={TRAIT_GLYPH[t.label] ?? "star"} />
+          <div className="cell">
+            <dt>Time</dt>
+            <dd>{e.timeLabel}</dd>
+          </div>
+          <div className="cell">
+            <dt>Dress code</dt>
+            <dd>{e.dresscode}</dd>
+          </div>
+          <div className="cell is-wide">
+            <dt>Place</dt>
+            <dd>{e.place}</dd>
+          </div>
+          <div className="cell is-wide cell-need">
+            <dt>Social</dt>
+            <dd>
+              <span className="need-bar" style={{ "--c": needColor(need?.fill ?? 0) } as React.CSSProperties}>
+                <span className="need-badge" aria-hidden="true">
+                  <Glyph name="social" />
                 </span>
+                <span
+                  className="capsule"
+                  role="meter"
+                  aria-label="Days until the party"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round((need?.fill ?? 0) * 100)}
+                  aria-valuetext={need?.label}
+                >
+                  <i style={{ "--fill": fill, "--c": needColor(need?.fill ?? 0) } as React.CSSProperties} />
+                </span>
+              </span>
+              <span className="need-count">{need?.label ?? " "}</span>
+              {need?.note && <span className="need-note">{need.note}</span>}
+            </dd>
+          </div>
+        </dl>
+
+        <div className="aspiration">
+          <span className="asp-hex" aria-hidden="true">
+            <Glyph name="star" />
+          </span>
+          <div>
+            <SimsType k="aspiration" className="cas-label" />
+            <p>{e.aspiration}</p>
+          </div>
+        </div>
+
+        <div className="traits">
+          <SimsType k="traits" className="cas-label" />
+          <ul>
+            {e.traits.map((t) => (
+              <li key={t.label} className="tag">
                 {t.label}
               </li>
             ))}

@@ -13,6 +13,7 @@ import { pop } from "@/lib/sound";
 import { useExperience } from "./Experience";
 import Glyph from "./Glyph";
 import Plumbob from "./Plumbob";
+import SimsType from "./SimsType";
 import { useInView } from "./useInView";
 
 // One screen at a time: the form is split into short steps.
@@ -203,7 +204,7 @@ export default function Rsvp() {
               </span>
               <div>
                 <h2 id="rsvp-title" className="dialog-title">
-                  Will you join us?
+                  <SimsType k="rsvp" />
                 </h2>
                 <p className="dialog-text">
                   Tell us who&apos;s coming so we can save you a seat and a
@@ -333,21 +334,21 @@ export default function Rsvp() {
                     setStep((n) => n - 1);
                   }}
                 >
-                  Back
+                  <SimsType k="back" />
                 </button>
               ) : (
                 <p className="deadline">{site.rsvp.deadlineLabel}</p>
               )}
               {!last ? (
                 <button className="send" type="button" onClick={next}>
-                  Next
+                  <SimsType k="next" />
                   <span className="round is-go press" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.3 5.3 7.9 6.7 13.2 12l-5.3 5.3 1.4 1.4L16 12z" /></svg>
                   </span>
                 </button>
               ) : (
               <button className="send" type="submit" disabled={sending}>
-                {sending ? "Sending" : "Send RSVP"}
+                <SimsType k={sending ? "sending" : "send"} />
                 <span className={`round is-go press`} aria-hidden="true">
                   {sending ? (
                     <span className="spinner" />
