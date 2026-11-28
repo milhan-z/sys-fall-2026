@@ -181,7 +181,7 @@ export const site = {
     { start: "13:00", end: "13:15", title: "Band performance", emotion: "energized" },
     { start: "13:15", end: "13:25", title: "Opening", emotion: "happy" },
     { start: "13:25", end: "13:35", title: "Welcome from Pak Unggul", emotion: "inspired" },
-    { start: "13:35", end: "13:50", title: "Testimonies", note: "The spin wheel picks who shares, by arrival order", emotion: "playful" },
+    { start: "13:35", end: "13:50", title: "Testimonies", note: "A spin wheel picks who shares a story", emotion: "playful" },
     { start: "13:50", end: "14:00", title: "Certificates", emotion: "inspired" },
     { start: "14:00", end: "14:20", title: "Games and awards", emotion: "playful" },
     { start: "14:20", end: "14:35", title: "Aftermovie premiere", emotion: "happy" },
@@ -214,14 +214,14 @@ export const site = {
   },
 
   rsvp: {
-    deadlineLabel: "Please reply by Wednesday, 16 December", // MOCK
+    deadlineLabel: "Reply by Wednesday, 16 December", // MOCK
     fields: {
       name: "Full name",
       studyProgram: "Study program",
-      buddy: "Who is your buddy GE?",
-      buddyHint: 'Your daily life buddy, not your department buddy. For example "Najwa".',
-      dietary: "Any dietary restrictions or preferences?",
-      dietaryHint: 'Write "-" if you have none.',
+      buddy: "Who's your GE buddy?",
+      buddyHint: 'The GE buddy who helped you day to day, not your department buddy. For example "Najwa".',
+      dietary: "Anything you don't eat?",
+      dietaryHint: 'Allergies, vegetarian, no pork, anything. Write "-" if you eat everything.',
       memory: "Your favorite photo for the memory wall",
       memoryHint: 'Paste a Google Drive link and set access to "Anyone with the link can view".',
     },
@@ -240,6 +240,9 @@ export const site = {
     title: "It's the Sims",
     artist: "Ilan Eshkeri",
     volume: 45,
+    // The loading screen plays "Take This", one of the base game's loading-screen
+    // tracks, from the same official channel. The theme takes over on Play.
+    loading: { youtubeId: "574Vx_yxfLs", title: "Take This", volume: 40 },
   },
 
   loadingLines: [

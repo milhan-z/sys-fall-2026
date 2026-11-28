@@ -80,6 +80,16 @@ export const UI_TYPE = {
     "w": 373,
     "h": 100
   },
+  "start": {
+    "text": "Start",
+    "w": 303,
+    "h": 100
+  },
+  "skip": {
+    "text": "Skip",
+    "w": 226,
+    "h": 100
+  },
   "play": {
     "text": "Play",
     "w": 249,

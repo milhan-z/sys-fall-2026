@@ -48,7 +48,10 @@ export default function Rsvp() {
       document.getElementById(`rsvp-${first}`)?.focus();
       return;
     }
-    setStep((n) => n + 1);
+    const to = step + 1;
+    setStep(to);
+    // straight into the next question, keyboard and all
+    requestAnimationFrame(() => document.getElementById(`rsvp-${STEPS[to][0]}`)?.focus());
   };
   const f = site.rsvp.fields;
 
@@ -61,6 +64,8 @@ export default function Rsvp() {
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    // Enter in an early step moves on instead of sending half a form
+    if (!last) return next();
     if (sending) return;
     pop();
     const clean = cleanRsvp(values as unknown as Record<string, unknown>);

@@ -279,6 +279,7 @@ body {
 .boot-shots {
   position: absolute;
   inset: 0 0 calc(var(--band-h) - 30px);
+  overflow: hidden;
   transition:
     opacity 380ms ease,
     transform 760ms var(--ease-out);
@@ -286,50 +287,98 @@ body {
 .boot-shot {
   position: absolute;
   inset: 0;
-  overflow: hidden;
   opacity: 0;
-  transition: opacity 700ms ease;
+  transition: opacity 600ms ease;
 }
 .boot-shot.is-on {
   opacity: 1;
 }
+/* The scene behind is a small pre-blurred copy, so the Sims stay the subject
+   and the screen paints fast on a phone. */
 .boot-plate {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: -2%;
+  width: 104%;
+  height: 104%;
   object-fit: cover;
+  filter: saturate(1.1) brightness(0.92);
 }
 .boot-chars {
   position: absolute;
   left: 50%;
   bottom: -2%;
-  width: min(112vw, 76svh, 680px);
+  width: min(112vw, 680px, var(--chars-room, 76svh));
   height: auto;
   translate: -50% 0;
 }
-.boot-shot.is-on .boot-plate,
-.boot-shot.is-on .boot-chars {
-  animation: boot-push 3400ms linear both;
+.boot-shot.is-on .boot-plate {
+  animation: boot-push 2600ms linear both;
 }
 .boot-shot.is-on .boot-chars {
-  animation-name: boot-push-chars;
+  animation: boot-push-chars 2600ms linear both;
+}
+.boot-shot[data-intro] .boot-plate,
+.boot-shot[data-intro] .boot-chars {
+  animation-duration: 9s;
 }
 @keyframes boot-push {
   from {
-    transform: scale(1.02);
+    transform: scale(1);
   }
   to {
-    transform: scale(1.09);
+    transform: scale(1.06);
   }
 }
 @keyframes boot-push-chars {
   from {
-    transform: translateY(1.5%) scale(1);
+    transform: translateY(2%) scale(1);
   }
   to {
     transform: translateY(0) scale(1.035);
   }
+}
+/* darker at the top so the title reads on any flashback */
+.boot-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(14, 10, 60, 0.55) 0%, rgba(14, 10, 60, 0.18) 34%, rgba(14, 10, 60, 0) 52%);
+}
+.boot-lockup {
+  position: absolute;
+  top: max(env(safe-area-inset-top), clamp(14px, 4svh, 40px));
+  left: 0;
+  right: 0;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+.boot-title {
+  display: grid;
+  width: clamp(12rem, min(64vw, 34svh), 24rem);
+  margin: 0;
+  filter: drop-shadow(0 10px 20px rgba(8, 4, 36, 0.55));
+}
+.boot-title img {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: auto;
+  opacity: 0;
+  transition: opacity 360ms ease;
+}
+.boot-title img.is-on {
+  opacity: 1;
+}
+.boot-pill {
+  margin: 12px 0 0;
+  padding: 5px 14px 6px;
+  border-radius: 999px;
+  background: var(--t-pill);
+  color: var(--t-pill-ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18), 0 8px 18px -8px rgba(0, 0, 0, 0.55);
+  animation: pill-flip 360ms cubic-bezier(0.3, 0.8, 0.4, 1) both;
 }
 .boot-band {
   position: absolute;
@@ -349,10 +398,7 @@ body {
   height: 3px;
   width: calc(var(--p) * 100%);
   background: linear-gradient(90deg, #7ee04a, #b6f36a);
-  transition: width 200ms linear, opacity 300ms;
-}
-.boot[data-phase="ready"] .boot-progress {
-  opacity: 0;
+  transition: width 120ms linear;
 }
 .boot-tip {
   margin: 0;
@@ -378,6 +424,27 @@ body {
   bottom: max(16px, env(safe-area-inset-bottom));
   filter: drop-shadow(0 0 10px rgba(120, 255, 120, 0.35));
 }
+/* Skip sits opposite the plumbob: quiet, but always there while loading */
+.boot-skip {
+  position: absolute;
+  left: 14px;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  min-width: 64px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.boot-skip:hover,
+.boot-skip:focus-visible {
+  background: rgba(255, 255, 255, 0.26);
+}
 .boot-ready {
   display: grid;
   justify-items: center;
@@ -392,7 +459,7 @@ body {
 .boot-hint {
   margin: 0;
   font-size: 0.78rem;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(255, 255, 255, 0.8);
   animation: rise 420ms 160ms var(--ease-out) both;
 }
 @keyframes play-in {
@@ -408,13 +475,18 @@ body {
 .boot[data-phase="leaving"] .boot-band {
   transform: translateY(105%);
 }
-.boot[data-phase="leaving"] .boot-shots {
+.boot[data-phase="leaving"] .boot-shots,
+.boot[data-phase="leaving"] .boot-lockup {
   opacity: 0;
   transform: scale(1.06);
+  transition:
+    opacity 380ms ease,
+    transform 760ms var(--ease-out);
 }
 @media (prefers-reduced-motion: reduce) {
   .boot-shot.is-on .boot-plate,
-  .boot-shot.is-on .boot-chars {
+  .boot-shot.is-on .boot-chars,
+  .boot-pill {
     animation: none;
   }
 }
@@ -901,7 +973,7 @@ html.booting .chars {
   justify-items: center;
   margin: 0;
   /* the picture is 1207x537; this keeps the old title's size on every phone */
-  width: clamp(13.3rem, 70vw, 28rem);
+  width: clamp(13.3rem, min(70vw, 52svh), 28rem);
   filter: drop-shadow(0 12px 22px rgba(8, 4, 36, 0.5));
 }
 .pack-title-stack {
@@ -2024,6 +2096,145 @@ html.booting .menu .enter {
   font-size: 0.78rem;
   line-height: 1.25;
   color: var(--ink-soft);
+}
+html.has-modal,
+html.has-modal body {
+  overflow: hidden;
+}
+.album-dialog[open] {
+  animation: sheet-in 300ms var(--ease-out) both;
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.97);
+  }
+}
+.snap-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+.snap-open:focus-visible {
+  outline: 3px solid var(--tint);
+  outline-offset: 3px;
+}
+/* Full-screen photo viewer, opened from an album */
+.photo-viewer {
+  width: 100vw;
+  max-width: none;
+  height: 100svh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  overflow: hidden;
+}
+.photo-viewer::backdrop {
+  background: rgba(6, 8, 24, 0.94);
+}
+.photo-viewer[open] {
+  animation: viewer-in 220ms ease both;
+}
+@keyframes viewer-in {
+  from {
+    opacity: 0;
+  }
+}
+.viewer-bar {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(12px, env(safe-area-inset-top)) 14px 12px 18px;
+}
+.viewer-count {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.viewer-track {
+  display: flex;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.viewer-track::-webkit-scrollbar {
+  display: none;
+}
+.viewer-slide {
+  flex: 0 0 100%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 64px 16px max(24px, env(safe-area-inset-bottom));
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+.viewer-slide img {
+  max-width: min(100%, 1100px);
+  max-height: calc(100svh - 150px);
+  object-fit: contain;
+  border-radius: 4px;
+  box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.8);
+}
+.viewer-slide figcaption {
+  max-width: 40ch;
+  text-align: center;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+.viewer-arrow {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  cursor: pointer;
+}
+.viewer-arrow svg {
+  width: 26px;
+}
+.viewer-arrow.is-prev {
+  left: 8px;
+}
+.viewer-arrow.is-next {
+  right: 8px;
+}
+.viewer-arrow:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (hover: none) {
+  .viewer-arrow {
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .album-dialog[open],
+  .photo-viewer[open] {
+    animation: none;
+  }
 }
 .album-note {
   margin: 14px 2px 0;
