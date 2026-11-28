@@ -499,6 +499,7 @@ body {
 
 /* ── 1. Main menu stage ────────────────────────────────────────────────── */
 .menu {
+  --hold: 8000ms; /* how long the stage drifts after the Sims rise in */
   position: relative;
   min-height: 100svh;
   display: grid;
@@ -832,7 +833,7 @@ html.booting .chars {
   mask-image: none;
 }
 .menu-gap {
-  min-height: 34svh;
+  min-height: 28svh;
 }
 
 /* Particles for the scene's mood */
