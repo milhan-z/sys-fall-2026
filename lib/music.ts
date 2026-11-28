@@ -8,6 +8,7 @@ import { site } from "@/data/site";
 interface YTPlayer {
   playVideo(): void;
   pauseVideo(): void;
+  seekTo(seconds: number, allowSeekAhead: boolean): void;
   setVolume(v: number): void;
   unMute(): void;
   getPlayerState(): number;
@@ -86,7 +87,13 @@ export function loadMusic(host: HTMLElement) {
           if (wantPlay) play();
         },
         onStateChange: (e) => {
-          // 1 playing, 2 paused, 0 ended (loop restarts it)
+          // 1 playing, 2 paused, 0 ended. The loop playerVar is unreliable
+          // inside the IFrame API, so restart the song ourselves at the end.
+          if (e.data === 0 && wantPlay) {
+            player?.seekTo(0, true);
+            player?.playVideo();
+            return;
+          }
           if (e.data === 1) set("playing");
           else if (e.data === 2 && state === "playing") set("paused");
         },

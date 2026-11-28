@@ -61,6 +61,7 @@ export default function MainMenu() {
   const root = useRef<HTMLElement>(null);
   const lockup = useRef<HTMLDivElement>(null);
   const foot = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLSpanElement>(null);
 
   // Lay the Sims out between the title and the buttons, whatever the phone:
   // their heads start just under the pill and stay clear of the buttons.
@@ -175,6 +176,16 @@ export default function MainMenu() {
     setRound((r) => r + 1);
   };
 
+  // The title gives a small bounce as its colour changes, like the pack art swapping.
+  useEffect(() => {
+    if (!moved || !titleRef.current) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    titleRef.current.animate(
+      [{ scale: 1 }, { scale: 1.045, offset: 0.4 }, { scale: 1 }],
+      { duration: 380, delay: 440, easing: "cubic-bezier(0.3, 0.7, 0.4, 1)" }
+    );
+  }, [index, moved]);
+
   // The old scene only needs to stay up while it leaves.
   useEffect(() => {
     if (prev === null) return;
@@ -256,9 +267,23 @@ export default function MainMenu() {
           {site.household}
         </p>
         <h1 className="pack-title">
-          <span className="pack-title-pulse" key={s.id} data-moved={moved}>
-            <span>{site.title[0]}</span>
-            <span>{site.title[1]}</span>
+          <span className="sr-only">{site.title.join(" ")}</span>
+          {/* The headline is lettered in the game's own typeface, baked into
+              one picture per scene colour, so no font file ships with the site. */}
+          <span ref={titleRef} className="pack-title-stack" aria-hidden="true">
+            {slides.map((sl, i) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={sl.id}
+                className={i === index ? "pack-title-img is-on" : "pack-title-img"}
+                src={`/art/title-${sl.id}.webp`}
+                alt=""
+                width={1207}
+                height={537}
+                decoding="async"
+                loading={i < 2 ? "eager" : "lazy"}
+              />
+            ))}
           </span>
         </h1>
         <p className="pack-pill" key={`${s.id}-pill`}>

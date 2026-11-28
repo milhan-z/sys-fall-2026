@@ -1,23 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Lexend, Nunito } from "next/font/google";
+import { Lexend } from "next/font/google";
 import { site } from "@/data/site";
 import "./globals.css";
 
-// The game's own UI face isn't public. Lexend has the same open, rounded
-// geometric shapes and reads well small on a phone.
+// The game's own typeface (The Sims Sans) isn't licensed for the web, so it
+// never ships here. Lexend is its closest free match, measured glyph by glyph.
 const lexend = Lexend({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700", "800"],
   variable: "--font-lexend",
-  display: "swap",
-});
-
-// Heavy rounded caps for the title, close to the chunky lettering on the
-// expansion pack key art.
-const nunito = Nunito({
-  subsets: ["latin"],
-  weight: ["900"],
-  variable: "--font-pack",
   display: "swap",
 });
 
@@ -45,7 +36,7 @@ const boot = `document.documentElement.classList.add('booting');try{history.scro
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${lexend.variable} ${nunito.variable}`} suppressHydrationWarning>
+    <html lang="en" className={lexend.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: boot }} />
         <link rel="preconnect" href="https://www.youtube.com" />

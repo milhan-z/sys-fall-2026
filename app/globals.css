@@ -793,40 +793,26 @@ html.booting .chars {
 }
 .pack-title {
   display: grid;
+  justify-items: center;
   margin: 0;
-  font-family: var(--font-pack), var(--font);
-  font-weight: 900;
-  font-size: clamp(3.3rem, 17.5vw, 7rem);
-  line-height: 0.84;
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
-  color: var(--t-fill);
-  text-shadow:
-    0 1px 0 var(--t-depth),
-    0 2px 0 var(--t-depth),
-    0 3px 0 var(--t-depth),
-    0 4px 0 var(--t-depth),
-    0 5px 0 var(--t-depth),
-    0 6px 0 var(--t-depth),
-    0 12px 22px rgba(8, 4, 36, 0.5);
-  transition:
-    color 300ms 420ms ease,
-    text-shadow 300ms 420ms ease;
+  /* the picture is 1207x537; this keeps the old title's size on every phone */
+  width: clamp(13.3rem, 70vw, 28rem);
+  filter: drop-shadow(0 12px 22px rgba(8, 4, 36, 0.5));
   animation: title-in 700ms var(--ease-pop) both;
 }
-.pack-title-pulse {
+.pack-title-stack {
   display: grid;
+  width: 100%;
 }
-.pack-title-pulse > span:last-child {
-  font-size: 1.18em;
+.pack-title-img {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: auto;
+  opacity: 0;
+  transition: opacity 300ms 420ms ease;
 }
-.pack-title-pulse[data-moved="true"] {
-  animation: title-pulse 380ms 440ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
-}
-@keyframes title-pulse {
-  40% {
-    scale: 1.045;
-  }
+.pack-title-img.is-on {
+  opacity: 1;
 }
 @keyframes title-in {
   from {
@@ -1792,7 +1778,7 @@ html.booting .menu .enter {
   padding: 0 4px;
 }
 .album-label b {
-  font: 900 1.15rem/1.05 var(--font-pack);
+  font: 800 1.15rem/1.05 var(--font);
   letter-spacing: -0.01em;
   color: var(--tint);
 }
