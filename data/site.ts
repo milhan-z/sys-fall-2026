@@ -205,7 +205,7 @@ export const site = {
     // { src: "/images/gallery/jcc/01.jpg", caption: "Ice breakers" }; an
     // entry without src shows as an empty frame.
     albums: [
-      { id: "oweek", title: "O-Week", tint: "#f2a21b", photos: [{ caption: "Registration day" }, { caption: "First campus tour" }, { caption: "Welcome dance" }, { caption: "Everyone's first group photo" }] },
+      { id: "oweek", title: "O-Week", tint: "#f2a21b", photos: [{ src: "/art/cast.webp", caption: "Registration day" }, { src: "/art/bg-oweek.webp", caption: "First campus tour" }, { src: "/art/lot.webp", caption: "Welcome dance" }, { caption: "Everyone's first group photo" }] },
       { id: "globalnight", title: "Global Night", tint: "#e0457b", photos: [{ caption: "Food booths" }, { caption: "Sate on the grill" }, { caption: "Games under the lights" }, { caption: "Late-night dancing" }] },
       { id: "jcc", title: "JCC", tint: "#2f9e6a", photos: [{ caption: "Ice breakers" }, { caption: "The spring pool" }, { caption: "Jamu tasting" }, { caption: "Gazebo naps" }] },
       { id: "sports", title: "Sports Day", tint: "#2f7fd6", photos: [{ caption: "Badminton finals" }, { caption: "Night basketball" }, { caption: "The cheering squad" }, { caption: "Medals" }] },
