@@ -1,0 +1,400 @@
+"use client";
+
+import { useState } from "react";
+import { site } from "@/data/site";
+import { downloadIcs, googleCalendarUrl } from "@/lib/calendar";
+import {
+  cleanRsvp,
+  validateRsvp,
+  type RsvpErrors,
+  type RsvpInput,
+} from "@/lib/rsvp";
+import { pop } from "@/lib/sound";
+import { useExperience } from "./Experience";
+import Glyph from "./Glyph";
+import Plumbob from "./Plumbob";
+import { useInView } from "./useInView";
+
+// One screen at a time: the form is split into short steps.
+const STEPS: (keyof RsvpInput)[][] = [["name", "studyProgram"], ["buddy", "dietary"], ["memory"]];
+
+const EMPTY: RsvpInput = {
+  name: "",
+  studyProgram: "",
+  buddy: "",
+  dietary: "",
+  memory: "",
+};
+
+export default function Rsvp() {
+  const { rsvpName, setRsvpName } = useExperience();
+  const [ref, inView] = useInView<HTMLElement>(0.12);
+  const [values, setValues] = useState<RsvpInput>(EMPTY);
+  const [errors, setErrors] = useState<RsvpErrors>({});
+  const [formError, setFormError] = useState("");
+  const [sending, setSending] = useState(false);
+  const [justSent, setJustSent] = useState(false);
+  const [step, setStep] = useState(0);
+  const last = step === STEPS.length - 1;
+
+  const next = () => {
+    pop();
+    const errs = validateRsvp(cleanRsvp(values as unknown as Record<string, unknown>));
+    const mine = Object.fromEntries(STEPS[step].filter((k) => errs[k]).map((k) => [k, errs[k]])) as RsvpErrors;
+    setErrors(mine);
+    const first = Object.keys(mine)[0];
+    if (first) {
+      document.getElementById(`rsvp-${first}`)?.focus();
+      return;
+    }
+    setStep((n) => n + 1);
+  };
+  const f = site.rsvp.fields;
+
+  const update =
+    (k: keyof RsvpInput) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      setValues((v) => ({ ...v, [k]: e.target.value }));
+      if (errors[k]) setErrors((er) => ({ ...er, [k]: undefined }));
+    };
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (sending) return;
+    pop();
+    const clean = cleanRsvp(values as unknown as Record<string, unknown>);
+    const errs = validateRsvp(clean);
+    setErrors(errs);
+    setFormError("");
+    const first = Object.keys(errs)[0] as keyof RsvpInput | undefined;
+    if (first) {
+      setStep(STEPS.findIndex((g) => g.includes(first)));
+      requestAnimationFrame(() => document.getElementById(`rsvp-${first}`)?.focus());
+      return;
+    }
+    setSending(true);
+    try {
+      const website =
+        (
+          e.currentTarget.elements.namedItem(
+            "website",
+          ) as HTMLInputElement | null
+        )?.value ?? "";
+      const res = await fetch("/api/rsvp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...clean, website }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        pop("confirm");
+        setRsvpName(clean.name);
+        setJustSent(true);
+        setValues(EMPTY);
+        setStep(0);
+        requestAnimationFrame(() =>
+          document.getElementById("rsvp")?.scrollIntoView({ block: "start" }),
+        );
+      } else if (data.errors) {
+        setErrors(data.errors);
+      } else {
+        setFormError(
+          data.error ??
+            "That didn't go through. Check your connection and press Send again.",
+        );
+      }
+    } catch {
+      setFormError(
+        "That didn't go through. Check your connection and press Send again.",
+      );
+    } finally {
+      setSending(false);
+    }
+  }
+
+  const firstName = rsvpName?.split(" ")[0];
+
+  return (
+    <section
+      ref={ref}
+      id="rsvp"
+      className="scene rsvp"
+      data-in={inView}
+      aria-labelledby="rsvp-title"
+    >
+      <div className="scene-inner">
+        <p className="scene-mode slide">
+          <i aria-hidden="true" /> RSVP
+        </p>
+        {rsvpName ? (
+          <div className="dialog slide from-below" aria-live="polite">
+            <div className="dialog-head">
+              <span className="portrait" aria-hidden="true">
+                <Plumbob size={20} speed={90} bob={false} />
+              </span>
+              <div>
+                <h2 id="rsvp-title" className="dialog-title">
+                  Vadish, {firstName}!
+                </h2>
+                <p className="dialog-text">
+                  {justSent
+                    ? "Your RSVP is in."
+                    : "You already sent your RSVP on this phone."}{" "}
+                  See you on {site.event.dateLabel.replace(" 2026", "")}.
+                </p>
+              </div>
+            </div>
+            <div className="moodlet">
+              <div className="moodlet-tile" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                >
+                  <path d="M7.5 14.5c1.2 1.6 2.7 2.4 4.5 2.4s3.3-.8 4.5-2.4" />
+                  <path d="M8.5 9.5h.01M15.5 9.5h.01" strokeWidth="3.4" />
+                </svg>
+                <em>+2</em>
+              </div>
+              <div>
+                <h3>Invited to See You Soon</h3>
+                <p>Happy until the party. Bring your buddy.</p>
+              </div>
+            </div>
+            <div className="after-actions">
+              <a
+                className="chip is-solid press"
+                href={googleCalendarUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => pop()}
+              >
+                Google Calendar
+              </a>
+              <button
+                className="chip press"
+                onClick={() => {
+                  pop();
+                  downloadIcs();
+                }}
+              >
+                Apple Calendar
+              </button>
+              <button
+                className="chip press"
+                onClick={() => {
+                  pop();
+                  setJustSent(false);
+                  setRsvpName(null);
+                }}
+              >
+                Send another RSVP
+              </button>
+            </div>
+          </div>
+        ) : (
+          <form
+            className="dialog slide from-below"
+            onSubmit={submit}
+            noValidate
+          >
+            <div className="dialog-head">
+              <span className="portrait" aria-hidden="true">
+                <Plumbob size={20} speed={90} bob={false} />
+              </span>
+              <div>
+                <h2 id="rsvp-title" className="dialog-title">
+                  Will you join us?
+                </h2>
+                <p className="dialog-text">
+                  Tell us who&apos;s coming so we can save you a seat and a
+                  plate.
+                </p>
+              </div>
+            </div>
+
+            <ol className="steps" aria-label="Steps">
+              {STEPS.map((_, i) => (
+                <li key={i} data-state={i < step ? "done" : i === step ? "now" : "next"} aria-current={i === step ? "step" : undefined}>
+                  <span className="sr-only">Step {i + 1} of {STEPS.length}</span>
+                </li>
+              ))}
+            </ol>
+
+            <div className="form" data-step={step}>
+              <div className="form-step" hidden={step !== 0}>
+              <Field id="name" label={f.name} error={errors.name}>
+                <input
+                  id="rsvp-name"
+                  className="input"
+                  autoComplete="name"
+                  value={values.name}
+                  onChange={update("name")}
+                  aria-invalid={!!errors.name}
+                  aria-describedby={errors.name ? "rsvp-name-err" : undefined}
+                />
+              </Field>
+              <Field
+                id="studyProgram"
+                label={f.studyProgram}
+                error={errors.studyProgram}
+              >
+                <input
+                  id="rsvp-studyProgram"
+                  className="input"
+                  placeholder="Informatics"
+                  value={values.studyProgram}
+                  onChange={update("studyProgram")}
+                  aria-invalid={!!errors.studyProgram}
+                  aria-describedby={
+                    errors.studyProgram ? "rsvp-studyProgram-err" : undefined
+                  }
+                />
+              </Field>
+              </div>
+              <div className="form-step" hidden={step !== 1}>
+              <Field
+                id="buddy"
+                label={f.buddy}
+                hint={f.buddyHint}
+                error={errors.buddy}
+              >
+                <input
+                  id="rsvp-buddy"
+                  className="input"
+                  value={values.buddy}
+                  onChange={update("buddy")}
+                  aria-invalid={!!errors.buddy}
+                  aria-describedby={`rsvp-buddy-hint${errors.buddy ? " rsvp-buddy-err" : ""}`}
+                />
+              </Field>
+              <Field
+                id="dietary"
+                label={f.dietary}
+                hint={f.dietaryHint}
+                error={errors.dietary}
+              >
+                <input
+                  id="rsvp-dietary"
+                  className="input"
+                  placeholder="Vegetarian, no seafood, or -"
+                  value={values.dietary}
+                  onChange={update("dietary")}
+                  aria-invalid={!!errors.dietary}
+                  aria-describedby={`rsvp-dietary-hint${errors.dietary ? " rsvp-dietary-err" : ""}`}
+                />
+              </Field>
+              </div>
+              <div className="form-step" hidden={step !== 2}>
+              <Field
+                id="memory"
+                label={`${f.memory} (optional)`}
+                hint={f.memoryHint}
+                error={errors.memory}
+              >
+                <input
+                  id="rsvp-memory"
+                  className="input"
+                  type="url"
+                  inputMode="url"
+                  placeholder="https://drive.google.com/..."
+                  value={values.memory}
+                  onChange={update("memory")}
+                  aria-invalid={!!errors.memory}
+                  aria-describedby={`rsvp-memory-hint${errors.memory ? " rsvp-memory-err" : ""}`}
+                />
+              </Field>
+
+              </div>
+
+              <div className="trap" aria-hidden="true">
+                <label htmlFor="rsvp-website">Website</label>
+                <input
+                  id="rsvp-website"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                />
+              </div>
+
+              {formError && (
+                <p className="form-error" role="alert">
+                  {formError}
+                </p>
+              )}
+            </div>
+            <div className="dialog-actions">
+              {step > 0 ? (
+                <button
+                  type="button"
+                  className="chip press"
+                  onClick={() => {
+                    pop();
+                    setErrors({});
+                    setStep((n) => n - 1);
+                  }}
+                >
+                  Back
+                </button>
+              ) : (
+                <p className="deadline">{site.rsvp.deadlineLabel}</p>
+              )}
+              {!last ? (
+                <button className="send" type="button" onClick={next}>
+                  Next
+                  <span className="round is-go press" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.3 5.3 7.9 6.7 13.2 12l-5.3 5.3 1.4 1.4L16 12z" /></svg>
+                  </span>
+                </button>
+              ) : (
+              <button className="send" type="submit" disabled={sending}>
+                {sending ? "Sending" : "Send RSVP"}
+                <span className={`round is-go press`} aria-hidden="true">
+                  {sending ? (
+                    <span className="spinner" />
+                  ) : (
+                    <Glyph name="check" />
+                  )}
+                </span>
+              </button>
+              )}
+            </div>
+          </form>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function Field({
+  id,
+  label,
+  hint,
+  error,
+  children,
+}: {
+  id: string;
+  label: string;
+  hint?: string;
+  error?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="field">
+      <label htmlFor={`rsvp-${id}`}>{label}</label>
+      {hint && (
+        <p className="hint" id={`rsvp-${id}-hint`}>
+          {hint}
+        </p>
+      )}
+      {children}
+      {error && (
+        <p className="field-error" id={`rsvp-${id}-err`}>
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}

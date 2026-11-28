@@ -1,0 +1,17 @@
+import { site } from "@/data/site";
+
+export default function Footer() {
+  return (
+    <footer className="foot">
+      <p className="foot-big">Dag dag!</p>
+      <p className="foot-sub">See you on {site.event.dateLabel.replace(" 2026", "")}.</p>
+      <p>
+        {site.household}, Institut Teknologi Sepuluh Nopember.
+        <br />
+        Music: &ldquo;{site.music.title}&rdquo; by {site.music.artist}, played from YouTube.
+        <br />
+        A fan-made invitation, not affiliated with EA or Maxis.
+      </p>
+    </footer>
+  );
+}

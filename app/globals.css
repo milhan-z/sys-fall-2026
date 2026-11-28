@@ -1,0 +1,2741 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────────────────────────
+   See You Soon, Fall 2026
+   Built from the game's own screens: the violet main-menu stage, the
+   blue-to-teal Create a Sim backdrop, the white Live Mode needs panel with
+   its capsule bars and dark time-control pill, the frosted Build Mode tool
+   panel, and the white dialog with round buttons.
+   ───────────────────────────────────────────────────────────────────────── */
+:root {
+  /* main menu stage */
+  --stage-top: #120d4a;
+  --stage-mid: #2b2190;
+  --stage-floor: #4a33c4;
+  /* create a sim */
+  --cas-blue: #2a6fc6;
+  --cas-teal: #1fb58a;
+  /* game chrome */
+  --panel: #ffffff;
+  --panel-tint: #f1f6fc;
+  --rule: #dbe6f3;
+  --label: #2a68c2; /* the blue the game uses for labels */
+  --ink: #17305a;
+  --ink-soft: #5a6f91;
+  --lime: #9bd431; /* Resume Play ribbon, active tab */
+  --lime-deep: #6fae17;
+  --lime-ink: #1e3a05;
+  --gold: #f6c234; /* selected trait outline */
+  --plumbob: #43d14a;
+  --need-green: #5cc93a;
+  --need-yellow: #e9c628;
+  --need-orange: #ef8a1f;
+  --pill: rgba(16, 26, 54, 0.78);
+  --danger: #d1283b;
+
+  --ease-out: cubic-bezier(0.2, 0.9, 0.3, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --font: var(--font-lexend), ui-rounded, system-ui, sans-serif;
+
+  --gutter: clamp(16px, 4.5vw, 40px);
+  --hud-h: 64px;
+  --foot-h: 236px; /* tip, ribbon and tabs at the bottom of the menu */
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: 8px;
+}
+html.booting,
+html.booting body {
+  overflow: hidden;
+}
+body {
+  margin: 0;
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--stage-top);
+  min-height: 100dvh;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+::selection {
+  background: var(--lime);
+  color: var(--lime-ink);
+}
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ── Shared game controls ──────────────────────────────────────────────── */
+
+/* Every press in the game squashes a little and pops back. */
+.press {
+  transition: transform 160ms var(--ease-pop), box-shadow 160ms var(--ease-out), background-color 160ms;
+}
+.press:hover {
+  transform: scale(1.04);
+}
+.press:active {
+  transform: scale(0.94);
+  transition-duration: 60ms;
+}
+
+/* Round white button with a blue glyph: the ✓ and X of every dialog. */
+.round {
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, #ffffff 0%, #eef4fb 70%, #dce8f6 100%);
+  color: var(--label);
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.55),
+    0 6px 14px -6px rgba(9, 30, 76, 0.55),
+    inset 0 -3px 0 rgba(42, 104, 194, 0.12);
+  cursor: pointer;
+}
+.round svg {
+  width: 26px;
+  height: 26px;
+}
+.round.is-go {
+  background: radial-gradient(circle at 50% 30%, #b9ec5a 0%, var(--lime) 60%, var(--lime-deep) 100%);
+  color: #fff;
+}
+.round[disabled] {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+/* Glass round button, like the ones on the Create a Sim arc. */
+.glass {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #fff;
+  cursor: pointer;
+  text-decoration: none;
+}
+.glass svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Text button in white game chrome. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--panel-tint);
+  color: var(--label);
+  font: 600 0.9rem/1 var(--font);
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1.5px var(--rule);
+}
+.chip.is-solid {
+  background: var(--label);
+  color: #fff;
+  box-shadow: 0 6px 14px -8px rgba(20, 60, 140, 0.8);
+}
+
+/* Panels slide in from the side the way game panels do. */
+.slide {
+  opacity: 0;
+  transform: translateX(-28px);
+  transition:
+    opacity 260ms var(--ease-out),
+    transform 320ms var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+.slide.from-right {
+  transform: translateX(28px);
+}
+.slide.from-below {
+  transform: translateY(26px);
+}
+[data-in="true"] .slide,
+.slide[data-in="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── Loading screen ────────────────────────────────────────────────────── */
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding: max(28px, env(safe-area-inset-top)) var(--gutter) max(34px, env(safe-area-inset-bottom));
+  color: #fff;
+  background:
+    radial-gradient(90% 60% at 50% 42%, rgba(80, 176, 255, 0.45), transparent 70%),
+    linear-gradient(180deg, #0f4fae 0%, #0c3a8a 55%, #082a66 100%);
+  transition:
+    opacity 520ms var(--ease-out),
+    transform 620ms var(--ease-out);
+}
+.boot::before {
+  /* the faint diamond lattice behind the game's loading screen */
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.09;
+  background-image:
+    linear-gradient(60deg, #fff 1px, transparent 1px),
+    linear-gradient(-60deg, #fff 1px, transparent 1px);
+  background-size: 46px 80px;
+  mask-image: radial-gradient(70% 60% at 50% 45%, #000, transparent 80%);
+}
+.boot[data-phase="leaving"] {
+  opacity: 0;
+  transform: scale(1.06);
+  pointer-events: none;
+}
+.boot-center {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  text-align: center;
+  gap: 6px;
+}
+.boot-presents {
+  margin: 18px 0 0;
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.78);
+}
+.boot-title {
+  margin: 0;
+  font-size: clamp(2.6rem, 12vw, 4.6rem);
+  line-height: 0.92;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+.boot-edition {
+  margin-top: 10px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.boot-foot {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  min-height: 120px;
+  align-content: end;
+}
+.boot-tip {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.9);
+  transition:
+    opacity 240ms,
+    transform 240ms;
+}
+.boot-tip::after {
+  content: "...";
+}
+.boot-tip[data-out="true"] {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+.boot-bar {
+  width: min(280px, 70vw);
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+.boot-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #8ee35a, var(--plumbob));
+  transition: width 200ms linear;
+}
+.boot-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: 700 1.25rem/1 var(--font);
+  cursor: pointer;
+  animation: rise 420ms var(--ease-pop) both;
+}
+.boot-play .round {
+  width: 72px;
+  height: 72px;
+}
+.boot-play .round svg {
+  width: 30px;
+  height: 30px;
+  margin-left: 4px;
+}
+.boot-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.7);
+  animation: rise 420ms 80ms var(--ease-out) both;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+}
+
+/* ── 1. Main menu stage ────────────────────────────────────────────────── */
+.menu {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: max(16px, env(safe-area-inset-top)) var(--gutter) max(20px, env(safe-area-inset-bottom));
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff;
+  background: var(--stage-top);
+}
+/* back wall truss */
+.menu::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 14px;
+  z-index: -1;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0 2px, transparent 2px 22px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.05));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+.stage-lights {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.beam {
+  position: absolute;
+  top: -4%;
+  width: 42%;
+  height: 92%;
+  background: linear-gradient(180deg, rgba(190, 170, 255, 0.55), rgba(140, 120, 255, 0) 92%);
+  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+  filter: blur(6px);
+  transform-origin: 50% 0;
+  animation: sway 9s ease-in-out infinite alternate;
+}
+.beam-l {
+  left: -6%;
+  --a: 14deg;
+  transform: rotate(var(--a));
+}
+.beam-r {
+  right: -6%;
+  --a: -14deg;
+  transform: rotate(var(--a));
+  animation-delay: -4.5s;
+}
+.beam-c {
+  left: 29%;
+  width: 42%;
+  opacity: 0.55;
+  --a: 0deg;
+  background: linear-gradient(180deg, rgba(160, 255, 190, 0.45), rgba(120, 255, 160, 0) 90%);
+  animation-duration: 12s;
+}
+@keyframes sway {
+  from {
+    transform: rotate(calc(var(--a) - 4deg));
+  }
+  to {
+    transform: rotate(calc(var(--a) + 4deg));
+  }
+}
+.rig {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 180px;
+  z-index: -1;
+  pointer-events: none;
+}
+.rig-bob {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  width: var(--s);
+  transform-origin: 50% 0;
+  animation: dangle 5s var(--d) ease-in-out infinite alternate;
+}
+.rig-bob::before {
+  content: "";
+  display: block;
+  width: 1px;
+  height: var(--drop);
+  margin: 0 auto;
+  background: rgba(255, 255, 255, 0.35);
+}
+.rig-bob svg {
+  display: block;
+  width: 100%;
+  fill: none;
+  stroke: rgba(170, 255, 180, 0.85);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 6px rgba(120, 255, 150, 0.7));
+}
+@keyframes dangle {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+
+/* Scene layers behind the menu: the drawn stage, then the flashback pictures */
+.scenes {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.scene-layer {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  visibility: hidden;
+}
+.scene-layer.is-on {
+  visibility: visible;
+  z-index: 2;
+}
+.scene-layer.is-leaving {
+  visibility: visible;
+  z-index: 1;
+}
+.plate {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #1a1240;
+}
+
+/* Changing scene, the way a pack's key art turns a page: the new plate wipes
+   in from the side you swiped towards with a little parallax, the old Sims
+   step out first, the new ones walk in and settle once. */
+.menu[data-moved="true"] .scene-layer.is-on .plate {
+  animation: plate-in-next 700ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+.menu[data-moved="true"][data-dir="prev"] .scene-layer.is-on .plate {
+  animation-name: plate-in-prev;
+}
+.menu[data-moved="true"] .scene-layer.is-leaving .plate {
+  animation: plate-out-next 700ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+.menu[data-moved="true"][data-dir="prev"] .scene-layer.is-leaving .plate {
+  animation-name: plate-out-prev;
+}
+@keyframes plate-in-next {
+  from {
+    clip-path: inset(0 0 0 100%);
+    translate: 14% 0;
+  }
+  to {
+    clip-path: inset(0);
+    translate: 0 0;
+  }
+}
+@keyframes plate-in-prev {
+  from {
+    clip-path: inset(0 100% 0 0);
+    translate: -14% 0;
+  }
+  to {
+    clip-path: inset(0);
+    translate: 0 0;
+  }
+}
+@keyframes plate-out-next {
+  to {
+    translate: -18% 0;
+    filter: brightness(0.7);
+  }
+}
+@keyframes plate-out-prev {
+  to {
+    translate: 18% 0;
+    filter: brightness(0.7);
+  }
+}
+.stage-plate {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  background:
+    radial-gradient(60% 34% at 50% 70%, rgba(132, 98, 255, 0.55), transparent 70%),
+    linear-gradient(180deg, var(--stage-top) 0%, var(--stage-mid) 52%, var(--stage-floor) 100%);
+}
+.stage-plate .ring {
+  bottom: calc(var(--foot-h) - 10px);
+}
+.photo-fill,
+.photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photo-fill {
+  display: none;
+}
+/* Slow push-in while a scene is up, like the loading screen's camera drift */
+.scene-layer.is-on .photo {
+  animation: drift calc(var(--hold) + 1400ms) linear both;
+}
+[data-running="false"] .scene-layer.is-on .photo {
+  animation-play-state: paused;
+}
+[data-running="false"] .scene-layer.is-on .chars {
+  animation-play-state: running, paused;
+}
+
+/* The Sims, cut out and laid over the plate. Key-art framing: big, cut at
+   the knees by the bottom edge. They rise in when their scene comes up,
+   then drift the opposite way to the background for a bit of depth. */
+.chars {
+  --w: var(--chars-w, min(100vw, 640px));
+  position: absolute;
+  left: 50%;
+  top: var(--chars-top, 30%);
+  width: var(--w);
+  margin-left: calc(var(--w) / -2);
+  height: auto;
+  filter: drop-shadow(0 14px 24px rgba(10, 4, 40, 0.45));
+  -webkit-mask-image: linear-gradient(180deg, #000 74%, transparent 97%);
+  mask-image: linear-gradient(180deg, #000 74%, transparent 97%);
+  opacity: 0;
+}
+.scene-layer.is-on .chars {
+  animation:
+    chars-rise 700ms 120ms var(--ease-out) both,
+    chars-drift calc(var(--hold) + 1400ms) 820ms linear both;
+}
+.menu[data-moved="true"] .scene-layer.is-on .chars {
+  animation:
+    chars-in-next 560ms 220ms cubic-bezier(0.2, 0.9, 0.3, 1) both,
+    chars-drift calc(var(--hold) + 1400ms) 780ms linear both;
+}
+.menu[data-moved="true"][data-dir="prev"] .scene-layer.is-on .chars {
+  animation-name: chars-in-prev, chars-drift;
+}
+.menu[data-moved="true"] .scene-layer.is-leaving .chars {
+  opacity: 1;
+  animation: chars-out-next 280ms cubic-bezier(0.5, 0, 0.9, 0.4) both;
+}
+.menu[data-moved="true"][data-dir="prev"] .scene-layer.is-leaving .chars {
+  animation-name: chars-out-prev;
+}
+@keyframes chars-rise {
+  from {
+    opacity: 0;
+    translate: 0 5%;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+/* one small overshoot as they land, then still */
+@keyframes chars-in-next {
+  0% {
+    opacity: 0;
+    translate: 24% 0;
+  }
+  45% {
+    opacity: 1;
+  }
+  78% {
+    translate: -1.4% 0;
+  }
+  100% {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes chars-in-prev {
+  0% {
+    opacity: 0;
+    translate: -24% 0;
+  }
+  45% {
+    opacity: 1;
+  }
+  78% {
+    translate: 1.4% 0;
+  }
+  100% {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes chars-out-next {
+  to {
+    opacity: 0;
+    translate: -16% 0;
+  }
+}
+@keyframes chars-out-prev {
+  to {
+    opacity: 0;
+    translate: 16% 0;
+  }
+}
+html.booting .chars {
+  animation-play-state: paused;
+}
+@keyframes chars-drift {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.025) translateX(-1%);
+  }
+}
+/* Key-art depth of field: the plate goes soft so the cut-out Sims read crisp */
+.scene-layer[data-framing="knees"] .photo {
+  filter: blur(2.5px) saturate(1.08) brightness(0.92);
+  scale: 1.05;
+}
+.scene-layer[data-framing="stage"] .chars {
+  --w: var(--stage-w, min(100vw, 640px));
+  top: auto;
+  bottom: calc(var(--foot-h) - 6px);
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.menu-gap {
+  min-height: 34svh;
+}
+
+/* Particles for the scene's mood */
+.fx {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.fx i {
+  position: absolute;
+  left: var(--x);
+  top: -6%;
+  width: 7px;
+  height: 11px;
+  border-radius: 2px;
+  animation: fall 7s var(--d) linear infinite;
+}
+.fx-confetti i {
+  background: hsl(calc(var(--k) * 70 + 90) 85% 62%);
+}
+.fx-glow i,
+.fx-sparkle i {
+  top: auto;
+  bottom: -6%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 214, 140, 0.95), rgba(255, 170, 90, 0) 70%);
+  animation-name: rise-up;
+  animation-duration: 9s;
+}
+.fx-sparkle i {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 70%);
+}
+.fx-dust i {
+  top: auto;
+  bottom: 20%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 236, 210, 0.55);
+  animation-name: drift-side;
+  animation-duration: 11s;
+}
+@keyframes fall {
+  to {
+    transform: translate(calc((var(--k) - 1.5) * 24px), 112svh) rotate(540deg);
+  }
+}
+@keyframes rise-up {
+  0% {
+    opacity: 0;
+  }
+  15%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc((var(--k) - 1.5) * 18px), -80svh) scale(1.6);
+  }
+}
+@keyframes drift-side {
+  0% {
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(60vw, -20svh);
+  }
+}
+@keyframes drift {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.1) translateY(-1.5%);
+  }
+}
+/* Darken top and bottom so the title and the buttons always read */
+.scene-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(10, 6, 40, 0.55) 0%, rgba(10, 6, 40, 0.12) 30%, transparent 46%),
+    linear-gradient(0deg, rgba(10, 6, 40, 0.88) 0%, rgba(10, 6, 40, 0.5) 24%, transparent 44%);
+  transition: opacity 900ms ease;
+}
+[data-scene="farewell"] .scene-scrim {
+  opacity: 0;
+}
+@media (min-width: 860px) {
+  /* Pictures are portrait: show them whole in the middle, the same picture
+     blurred behind, the way the game letterboxes art on a wide screen. */
+  .photo-fill {
+    display: block;
+    filter: blur(28px) saturate(1.15) brightness(0.7);
+    transform: scale(1.15);
+  }
+  .photo {
+    left: 50%;
+    width: auto;
+    aspect-ratio: 2 / 3;
+    transform-origin: 50% 70%;
+    translate: -50% 0;
+    box-shadow: 0 0 80px 20px rgba(10, 6, 40, 0.6);
+  }
+}
+
+/* Title lockup: small household line with the plumbob, the name in heavy
+   caps with an extruded edge, and a pill under it, like pack key art. */
+.lockup {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  margin-top: clamp(10px, 4vh, 44px);
+}
+.lockup-house {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+}
+.lockup-bob {
+  display: inline-grid;
+  margin-top: -4px;
+}
+.pack-title {
+  display: grid;
+  margin: 0;
+  font-family: var(--font-pack), var(--font);
+  font-weight: 900;
+  font-size: clamp(3.3rem, 17.5vw, 7rem);
+  line-height: 0.84;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--t-fill);
+  text-shadow:
+    0 1px 0 var(--t-depth),
+    0 2px 0 var(--t-depth),
+    0 3px 0 var(--t-depth),
+    0 4px 0 var(--t-depth),
+    0 5px 0 var(--t-depth),
+    0 6px 0 var(--t-depth),
+    0 12px 22px rgba(8, 4, 36, 0.5);
+  transition:
+    color 300ms 420ms ease,
+    text-shadow 300ms 420ms ease;
+  animation: title-in 700ms var(--ease-pop) both;
+}
+.pack-title-pulse {
+  display: grid;
+}
+.pack-title-pulse > span:last-child {
+  font-size: 1.18em;
+}
+.pack-title-pulse[data-moved="true"] {
+  animation: title-pulse 380ms 440ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+@keyframes title-pulse {
+  40% {
+    scale: 1.045;
+  }
+}
+@keyframes title-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+  }
+}
+.pack-pill {
+  margin: 14px 0 0;
+  padding: 5px 14px 6px;
+  border-radius: 999px;
+  background: var(--t-pill);
+  color: var(--t-pill-ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18), 0 8px 18px -8px rgba(0, 0, 0, 0.55);
+  animation: title-in 700ms 120ms var(--ease-pop) both;
+}
+.menu[data-moved="true"] .pack-pill {
+  animation: pill-flip 360ms 400ms cubic-bezier(0.3, 0.8, 0.4, 1) both;
+}
+@keyframes pill-flip {
+  from {
+    opacity: 0;
+    transform: perspective(300px) rotateX(-88deg);
+  }
+}
+html.booting .pack-title,
+html.booting .pack-pill {
+  animation-play-state: paused;
+}
+
+/* Loading-screen tip line: what this scene was, and which scene of how many */
+.loading-tip {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  width: min(100%, 420px);
+}
+.tip-text {
+  margin: 0;
+  min-height: 2.9em;
+  display: grid;
+  align-items: end;
+  text-align: center;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: #fff;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+  animation: tip-in 500ms ease both;
+}
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.menu[data-moved="true"] .tip-text {
+  animation: tip-swap 380ms 520ms ease-out both;
+}
+.menu[data-moved="true"][data-dir="prev"] .tip-text {
+  animation-name: tip-swap-prev;
+}
+@keyframes tip-swap {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+}
+@keyframes tip-swap-prev {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+}
+.pips {
+  display: flex;
+  gap: 6px;
+}
+.pip {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.pip::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: 9px;
+  height: 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.35);
+}
+.pip[aria-selected="true"] {
+  width: 40px;
+}
+.pip-fill {
+  position: absolute;
+  left: 3px;
+  top: 9px;
+  height: 4px;
+  width: calc(100% - 6px);
+  border-radius: 4px;
+  background: var(--lime);
+  transform-origin: 0 50%;
+  animation: pip var(--hold) linear both;
+}
+[data-running="false"] .pip-fill {
+  animation-play-state: paused;
+}
+@keyframes pip {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* The oval stage ring the Sims stand on */
+.ring {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  width: min(108%, 720px);
+  aspect-ratio: 5 / 1;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(120, 90, 255, 0.55), rgba(70, 40, 190, 0.35) 70%, transparent 100%);
+  box-shadow:
+    0 0 0 3px rgba(156, 245, 98, 0.95),
+    0 0 22px 4px rgba(140, 240, 90, 0.6),
+    inset 0 0 30px rgba(140, 240, 90, 0.45);
+}
+.ring::after {
+  content: "";
+  position: absolute;
+  inset: 16% 10%;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(200, 255, 170, 0.45);
+}
+.menu-foot {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+}
+.menu-line {
+  margin: 0;
+  max-width: 34ch;
+  text-align: center;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: rgba(238, 234, 255, 0.92);
+}
+.menu-line b {
+  font-weight: 700;
+  color: #fff;
+}
+/* Lime slanted ribbon, the game's "Resume Play" */
+.ribbon {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: min(100%, 420px);
+  padding: 15px 34px 14px;
+  color: var(--lime-ink);
+  text-decoration: none;
+  isolation: isolate;
+  transition: transform 160ms var(--ease-pop);
+}
+.ribbon::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, #c3f05d 0%, var(--lime) 55%, #86c21f 100%);
+  clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%);
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.6);
+}
+.ribbon::after {
+  /* sheen sweeping across, once every few seconds */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%);
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%) no-repeat;
+  background-size: 250% 100%;
+  animation: sheen 4.5s 1.4s ease-in-out infinite;
+}
+@keyframes sheen {
+  0% {
+    background-position: 120% 0;
+  }
+  35%,
+  100% {
+    background-position: -120% 0;
+  }
+}
+.ribbon:hover {
+  transform: scale(1.03);
+}
+.ribbon:active {
+  transform: scale(0.96);
+  transition-duration: 60ms;
+}
+.ribbon-label {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.ribbon small {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: rgba(30, 58, 5, 0.8);
+}
+.tabs {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.tab {
+  position: relative;
+  padding: 10px 13px;
+  color: #fff;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  isolation: isolate;
+  transition: transform 160ms var(--ease-pop);
+}
+.tab::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  transform: skewX(-12deg);
+  border-radius: 4px;
+  transition: background 160ms;
+}
+.tab:hover::before {
+  background: var(--lime);
+}
+.tab:hover {
+  color: var(--lime-ink);
+}
+.tab:active {
+  transform: scale(0.94);
+}
+
+.menu .enter {
+  animation: menu-in 620ms var(--ease-out) both;
+  animation-delay: calc(var(--i) * 110ms + 120ms);
+}
+html.booting .menu .enter {
+  animation-play-state: paused;
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+/* ── Scenes (each section is one game screen) ──────────────────────────── */
+.scene {
+  position: relative;
+  min-height: 100svh;
+  padding: 56px var(--gutter) calc(56px + var(--hud-h));
+  isolation: isolate;
+  overflow: hidden;
+}
+.scene-inner {
+  width: min(100%, 980px);
+  margin: 0 auto;
+}
+.scene-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 6px 12px 6px 8px;
+  border-radius: 999px;
+  background: var(--pill);
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+.scene-mode i {
+  width: 10px;
+  height: 14px;
+  background: var(--plumbob);
+  clip-path: polygon(50% 0, 100% 40%, 50% 100%, 0 40%);
+}
+.scene-title {
+  margin: 0 0 18px;
+  font-size: clamp(1.9rem, 7.4vw, 3rem);
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+/* ── 2. Event profile, as Create a Sim ─────────────────────────────────── */
+.cas {
+  color: #fff;
+  background:
+    radial-gradient(70% 55% at 30% 35%, rgba(120, 200, 255, 0.45), transparent 70%),
+    radial-gradient(120% 90% at 50% 100%, var(--cas-teal) 0%, transparent 70%),
+    linear-gradient(160deg, #2763c0 0%, var(--cas-blue) 45%, #23a1a0 100%);
+}
+.cas::before {
+  /* the floor disc the Sim stands on */
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--hud-h) + 10px);
+  width: 140%;
+  aspect-ratio: 6 / 1;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.28), transparent);
+  z-index: -1;
+}
+.cas-grid {
+  display: grid;
+  gap: 22px;
+}
+@media (min-width: 860px) {
+  .cas-grid {
+    grid-template-columns: 1.05fr 1fr;
+    align-items: start;
+  }
+}
+.nametag {
+  display: inline-grid;
+  min-width: min(100%, 360px);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 14px 30px -16px rgba(5, 30, 80, 0.7);
+}
+.nametag-head {
+  padding: 8px 16px;
+  background: var(--label);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+.nametag-name {
+  padding: 12px 16px 14px;
+  font-size: clamp(1.7rem, 7vw, 2.3rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+.nametag-name small {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink-soft);
+}
+.aspiration {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+.aspiration-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  flex: none;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffd96a, #f2a51c);
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.85),
+    0 6px 14px -6px rgba(0, 0, 0, 0.45);
+}
+.aspiration-icon svg {
+  width: 26px;
+  height: 26px;
+  color: #7a4300;
+}
+.aspiration p {
+  margin: 0;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.82);
+}
+.aspiration b {
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+}
+.traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.trait {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 74px;
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.hex {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 68px;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--gold);
+}
+.hex::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  clip-path: inherit;
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--c) 70%, #fff) 0%, var(--c) 75%);
+}
+.hex svg {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  color: #fff;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
+}
+
+.sheet {
+  border-radius: 20px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 22px 44px -24px rgba(5, 30, 80, 0.75);
+  overflow: hidden;
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 18px;
+  background: var(--panel-tint);
+  border-bottom: 1px solid var(--rule);
+}
+.sheet-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--label);
+}
+.facts {
+  margin: 0;
+  padding: 4px 18px;
+}
+.fact {
+  display: grid;
+  grid-template-columns: 7.2em 1fr;
+  gap: 10px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.fact:last-child {
+  border-bottom: 0;
+}
+.fact dt {
+  font-size: 0.84rem;
+  color: var(--label);
+}
+.fact dd {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.sheet-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 18px 18px;
+  border-top: 1px solid var(--rule);
+}
+
+/* Needs bars: glossy capsule with a round badge on the left */
+.need {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 4px 10px;
+}
+.need-badge {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, #fff, #e4edf8);
+  color: var(--label);
+  box-shadow:
+    0 0 0 2px #fff,
+    0 3px 8px -3px rgba(9, 30, 76, 0.5);
+}
+.need-badge svg {
+  width: 18px;
+  height: 18px;
+}
+.need-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: var(--label);
+}
+.need-label span {
+  color: var(--ink-soft);
+}
+.capsule {
+  position: relative;
+  height: 14px;
+  border-radius: 999px;
+  background: #e6edf6;
+  box-shadow: inset 0 1px 2px rgba(10, 40, 90, 0.2);
+  overflow: hidden;
+}
+.capsule > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--fill, 0) * 100%);
+  border-radius: inherit;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 55%, #fff) 0%, var(--c) 55%, color-mix(in srgb, var(--c) 80%, #000) 100%);
+  transition: width 900ms var(--ease-out);
+}
+.capsule > i::after {
+  content: "";
+  position: absolute;
+  inset: 2px 6px auto;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+}
+.sheet-need {
+  padding: 16px 18px;
+  border-top: 1px solid var(--rule);
+}
+.sheet-need p {
+  margin: 8px 0 0 46px;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+/* ── 3. Rundown, as Live Mode ──────────────────────────────────────────── */
+.live {
+  padding-top: 0;
+  color: var(--ink);
+  background: linear-gradient(180deg, #6fb855 0%, #5aa64c 40%, #4d9744 100%);
+}
+/* The lot, seen from the Live Mode camera, with the clock over it */
+.lot-view {
+  position: relative;
+  margin: 0 calc(var(--gutter) * -1) -64px;
+  min-height: 520px;
+  display: grid;
+  align-items: end;
+  overflow: hidden;
+  background: #9fd4f5;
+}
+.lot-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 52% 38%;
+}
+.lot-view::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 22, 60, 0.42) 0%, rgba(8, 22, 60, 0) 26%, rgba(8, 22, 60, 0) 52%, rgba(10, 30, 50, 0.7) 100%);
+}
+.lot-overlay {
+  position: relative;
+  z-index: 1;
+  padding: 0 var(--gutter) 92px;
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  color: #fff;
+}
+.lot-overlay .scene-mode {
+  margin: 0;
+}
+.lot-overlay .scene-title {
+  margin: 0;
+  color: #fff;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+}
+.lot-now {
+  margin: 0;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+}
+.lot-now b {
+  font-weight: 700;
+}
+@media (min-width: 860px) {
+  .lot-view {
+    min-height: 620px;
+  }
+}
+.live > .scene-inner {
+  position: relative;
+  z-index: 2;
+}
+.session .capsule > i {
+  transition: width 120ms linear;
+}
+.needs-panel {
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 24px 48px -26px rgba(5, 30, 80, 0.8);
+  overflow: hidden;
+}
+.needs-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--panel-tint);
+}
+.needs-panel-head h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--label);
+}
+.needs-panel-head p {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+}
+.sessions {
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+}
+@media (min-width: 760px) {
+  .sessions {
+    columns: 2;
+    column-gap: 0;
+  }
+}
+.session {
+  break-inside: avoid;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid #eef3f9;
+  cursor: pointer;
+  transition: background 200ms;
+}
+.session:hover {
+  background: #f6f9fd;
+}
+.session[data-state="now"] {
+  background: #eef8e6;
+}
+.session-badge {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--c) 55%, #fff), var(--c));
+  color: var(--on, #fff);
+  box-shadow:
+    0 0 0 2.5px #fff,
+    0 3px 8px -3px rgba(9, 30, 76, 0.55);
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.session-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.session-top time {
+  flex: none;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--label);
+  font-variant-numeric: tabular-nums;
+}
+.session .capsule {
+  height: 10px;
+}
+.session-note {
+  grid-column: 2;
+  margin: 2px 0 0;
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+}
+.session[data-state="done"] .capsule > i {
+  --fill: 1;
+}
+
+/* The dark time-control pill, bottom left in the game */
+.clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--pill);
+  color: #fff;
+  box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.7);
+}
+.clock-time {
+  display: grid;
+  padding: 0 12px 0 10px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.clock-time b {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.clock-time small {
+  font-size: 0.66rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+.speed {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.82);
+  cursor: pointer;
+}
+.speed svg {
+  height: 14px;
+}
+.speed[aria-pressed="true"] {
+  background: var(--lime);
+  color: var(--lime-ink);
+}
+
+/* ── 4. Venue, as Build Mode ───────────────────────────────────────────── */
+.build {
+  color: var(--ink);
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.55) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.55) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(180deg, #bfe0f6 0%, #a6d2ef 100%);
+}
+.build-grid {
+  display: grid;
+  gap: 14px;
+}
+@media (min-width: 860px) {
+  .build-grid {
+    grid-template-columns: 1fr 340px;
+    align-items: stretch;
+  }
+}
+.blueprint {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: #9ccbe9;
+  border: 4px solid #fff;
+  box-shadow: 0 20px 40px -24px rgba(5, 30, 80, 0.75);
+}
+@media (min-width: 860px) {
+  .blueprint {
+    aspect-ratio: auto;
+    min-height: 420px;
+  }
+}
+.blueprint iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+/* Frosted panel, like the Build Mode catalog */
+.lot-panel {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 16px 36px -22px rgba(5, 30, 80, 0.7);
+}
+.lot-name {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.lot-type {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: -6px 0 0;
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+}
+.lot-type svg {
+  width: 16px;
+  height: 16px;
+  color: var(--label);
+}
+.lot-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0;
+}
+.lot-facts div {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--rule);
+}
+.lot-facts dt {
+  font-size: 0.74rem;
+  color: var(--label);
+}
+.lot-facts dd {
+  margin: 2px 0 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.lot-tip {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.lot-panel .chip {
+  justify-content: center;
+}
+
+/* ── Memories ──────────────────────────────────────────────────────────── */
+.gallery {
+  color: #fff;
+  background:
+    radial-gradient(60% 40% at 80% 10%, rgba(255, 190, 90, 0.35), transparent 70%),
+    linear-gradient(180deg, #3a2a8c 0%, #26206e 100%);
+  min-height: auto;
+}
+.gallery-lede {
+  margin: -6px 0 18px;
+  max-width: 34ch;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.82);
+}
+/* Albums sit in a row you swipe through, like photos pinned along a wall.
+   Each cover is a print with a white border, slightly crooked. */
+.albums {
+  display: flex;
+  gap: 16px;
+  margin: 0 calc(-1 * var(--gutter, 20px));
+  padding: 10px var(--gutter, 20px) 22px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.albums::-webkit-scrollbar {
+  display: none;
+}
+.album {
+  flex: 0 0 min(62vw, 240px);
+  display: grid;
+  gap: 10px;
+  padding: 8px 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: #fffaf1;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  scroll-snap-align: center;
+  rotate: var(--r);
+  box-shadow: 0 18px 30px -18px rgba(5, 2, 30, 0.8);
+  transition: rotate 220ms var(--ease-pop);
+}
+.album:hover,
+.album:focus-visible {
+  rotate: 0deg;
+}
+.album-cover {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 3px;
+  background:
+    radial-gradient(70% 50% at 50% 30%, color-mix(in srgb, var(--tint) 55%, #fff), transparent),
+    var(--tint);
+}
+.album-bg,
+.album-chars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.album-bg {
+  object-fit: cover;
+  filter: blur(1.5px) brightness(0.92);
+  scale: 1.06;
+}
+.album-chars {
+  top: auto;
+  height: auto;
+  bottom: -4%;
+  width: 118%;
+  left: -9%;
+  filter: drop-shadow(0 8px 12px rgba(10, 4, 40, 0.4));
+}
+.album-label {
+  display: grid;
+  gap: 2px;
+  padding: 0 4px;
+}
+.album-label b {
+  font: 900 1.15rem/1.05 var(--font-pack);
+  letter-spacing: -0.01em;
+  color: var(--tint);
+}
+.album-label small {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+.gallery-cta {
+  justify-self: start;
+}
+.album-dialog {
+  width: min(92vw, 560px);
+  max-height: 88vh;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+}
+.album-dialog::backdrop {
+  background: rgba(8, 14, 40, 0.6);
+  backdrop-filter: blur(4px);
+}
+.album-sheet {
+  padding: 18px 16px 16px;
+  border-top: 6px solid var(--tint);
+}
+.album-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.album-head .dialog-title {
+  margin: 0;
+  color: var(--tint);
+}
+.album-photos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  max-height: 58vh;
+  overflow: auto;
+}
+.snap {
+  margin: 0;
+  padding: 6px 6px 8px;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 8px 16px -10px rgba(10, 20, 60, 0.5);
+}
+.snap img,
+.snap-empty {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 2px;
+}
+.snap-empty {
+  display: grid;
+  place-items: center;
+  background:
+    repeating-linear-gradient(135deg, transparent 0 10px, rgba(255, 255, 255, 0.35) 10px 20px),
+    color-mix(in srgb, var(--tint) 22%, #f4f1fb);
+}
+.snap-empty svg {
+  width: 24px;
+  fill: none;
+  stroke: color-mix(in srgb, var(--tint) 70%, #333);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  opacity: 0.6;
+}
+.snap figcaption {
+  margin-top: 6px;
+  font-size: 0.78rem;
+  line-height: 1.25;
+  color: var(--ink-soft);
+}
+.album-note {
+  margin: 14px 2px 0;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+/* ── 5. RSVP, as a game dialog ─────────────────────────────────────────── */
+.rsvp {
+  color: #fff;
+  background:
+    radial-gradient(80% 50% at 50% 0%, rgba(120, 200, 255, 0.35), transparent 70%),
+    linear-gradient(180deg, #1d5fc0 0%, #0f3f8f 100%);
+}
+.dialog {
+  position: relative;
+  width: min(100%, 560px);
+  margin: 0 auto;
+  border-radius: 24px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 30px 60px -30px rgba(0, 10, 40, 0.85);
+}
+.dialog-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--rule);
+}
+.dialog-head .portrait {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, #e8f3ff, #c9def6);
+  box-shadow: 0 0 0 2.5px #fff, 0 0 0 4px var(--rule);
+}
+.dialog-title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--label);
+}
+.dialog-text {
+  margin: 2px 0 0;
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+.form {
+  display: grid;
+  gap: 16px;
+  padding: 18px 20px 6px;
+}
+.field {
+  display: grid;
+  gap: 6px;
+}
+.field label {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.field .hint {
+  margin: -2px 0 0;
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+  line-height: 1.35;
+}
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--panel-tint);
+  box-shadow: inset 0 0 0 1.5px var(--rule);
+  color: var(--ink);
+  font: 500 1rem/1.3 var(--font);
+  transition: box-shadow 160ms;
+}
+.input::placeholder {
+  color: #9aabc4;
+}
+.input:focus {
+  outline: none;
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--label);
+}
+.input[aria-invalid="true"] {
+  box-shadow: inset 0 0 0 2px var(--danger);
+}
+.field-error,
+.form-error {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--danger);
+}
+.dialog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 20px 20px;
+}
+.dialog-actions .deadline {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+.send {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 700 0.95rem/1 var(--font);
+  cursor: pointer;
+}
+.trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.spinner {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  animation: spin 700ms linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* Moodlet card after an RSVP */
+.moodlet {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 18px 20px 0;
+  padding: 12px;
+  border-radius: 16px;
+  background: #eef8e6;
+}
+.moodlet-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #6fd84c, #2fa84a);
+  box-shadow: 0 0 0 2.5px #fff;
+  animation: rise 500ms var(--ease-pop) both;
+}
+.moodlet-tile svg {
+  width: 30px;
+  height: 30px;
+  color: #fff;
+}
+.moodlet-tile em {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #fff;
+  color: #2fa84a;
+  font-size: 0.7rem;
+  font-style: normal;
+  font-weight: 800;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+.moodlet h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.moodlet p {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+.after-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 18px 20px 20px;
+}
+
+/* ── Footer ────────────────────────────────────────────────────────────── */
+.foot {
+  padding: 46px var(--gutter) calc(40px + var(--hud-h));
+  text-align: center;
+  color: rgba(255, 255, 255, 0.7);
+  background: #0b2c66;
+  font-size: 0.76rem;
+  line-height: 1.6;
+}
+.foot-big {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+.foot-sub {
+  margin: 4px 0 18px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+}
+.foot p {
+  margin: 0;
+}
+
+/* ── HUD: Live Mode bottom bar ─────────────────────────────────────────── */
+.hud {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  padding: 0 12px max(10px, env(safe-area-inset-bottom));
+  pointer-events: none;
+  transition:
+    transform 420ms var(--ease-out),
+    opacity 300ms;
+}
+html.booting .hud,
+.hud[data-hidden="true"] {
+  transform: translateY(110%);
+  opacity: 0;
+}
+.hud-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 10px;
+  max-width: 980px;
+  margin: 0 auto;
+}
+.yt-holder {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  left: -10px;
+  bottom: -10px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+  .slide {
+    opacity: 1;
+    transform: none;
+  }
+  .menu .scene-layer :is(.plate, .chars) {
+    animation: none !important;
+    translate: none;
+  }
+  .menu .scene-layer.is-on .chars {
+    opacity: 1;
+  }
+  .menu[data-moved="true"] .scene-layer.is-on {
+    animation: layer-fade 200ms ease both !important;
+  }
+}
+@keyframes layer-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.tab {
+  white-space: nowrap;
+}
+.send {
+  white-space: nowrap;
+}
+.boot-play:focus-visible {
+  outline: none;
+}
+.boot-play:focus-visible .round {
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55), 0 0 0 7px rgba(246, 194, 52, 0.85);
+}
+.hud.is-away {
+  transform: translateY(110%);
+  opacity: 0;
+}
+
+/* Mood badge, bottom-left: a round emotion badge with the plumbob, and the
+   emotion word on a dark panel beside it, coloured like the game's moods. */
+.mood {
+  --mood: #e9e9e9;
+  --mood-deep: #8d8d8d;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  text-decoration: none;
+  color: #fff;
+}
+.mood[data-mood="happy"] {
+  --mood: #28b552;
+  --mood-deep: #12702f;
+}
+.mood-badge {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  flex: none;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.55), transparent 42%),
+    var(--mood);
+  box-shadow:
+    inset 0 0 0 3px var(--mood-deep),
+    0 0 0 3px #fff,
+    0 10px 20px -8px rgba(0, 0, 0, 0.6);
+  transition: background 500ms;
+}
+.mood-panel {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  margin-left: -16px;
+  padding: 7px 16px 7px 26px;
+  border-radius: 0 14px 14px 0;
+  background: var(--pill);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.75);
+  line-height: 1.15;
+}
+.mood-panel b {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--mood);
+  transition: color 500ms;
+}
+.mood-panel small {
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.75);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Music, bottom-right: a round button that shows equalizer bars while the
+   song plays, and a card that slides out from it for a few seconds. */
+.radio {
+  pointer-events: auto;
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+.radio-card {
+  position: absolute;
+  right: 30px;
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 8px 40px 8px 16px;
+  border-radius: 14px 0 0 14px;
+  background: var(--pill);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #fff;
+  line-height: 1.15;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(18px) scaleX(0.9);
+  transform-origin: right center;
+  transition:
+    opacity 260ms,
+    transform 420ms var(--ease-out);
+  pointer-events: none;
+}
+.radio-card.is-open {
+  opacity: 1;
+  transform: none;
+}
+.radio-card small {
+  font-size: 0.66rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+.radio-card b {
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+.radio-btn {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.4), transparent 45%),
+    #2f7fd6;
+  box-shadow:
+    inset 0 0 0 3px #1b4f8f,
+    0 0 0 3px #fff,
+    0 10px 20px -8px rgba(0, 0, 0, 0.6);
+  color: #fff;
+  cursor: pointer;
+}
+.radio-btn svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+  margin-left: 3px;
+}
+.radio[data-state="blocked"] .radio-btn {
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.5), transparent 45%),
+    var(--lime);
+  box-shadow:
+    inset 0 0 0 3px var(--lime-deep),
+    0 0 0 3px #fff,
+    0 10px 20px -8px rgba(0, 0, 0, 0.6);
+  color: var(--lime-ink);
+  animation: nudge 1.6s ease-in-out infinite;
+}
+.eq {
+  display: flex;
+  align-items: end;
+  gap: 3px;
+  height: 20px;
+}
+.eq i {
+  width: 4px;
+  height: 100%;
+  border-radius: 2px;
+  background: #fff;
+  transform-origin: bottom;
+  animation: eq 900ms ease-in-out infinite;
+}
+.eq i:nth-child(2) {
+  animation-delay: -300ms;
+}
+.eq i:nth-child(3) {
+  animation-delay: -600ms;
+}
+.eq i:nth-child(4) {
+  animation-delay: -150ms;
+}
+@keyframes eq {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+@keyframes nudge {
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+/* ── One screen per section ────────────────────────────────────────────
+   Every scroll lands on one whole game screen. Sections are sized and laid
+   out to fit a phone without their own scrolling; if a very short screen
+   still can't fit one, the browser lets you read the rest before snapping. */
+html {
+  scroll-snap-type: y mandatory;
+}
+.menu,
+.scene {
+  min-height: 100svh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.foot {
+  scroll-snap-align: end;
+}
+.scene {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: max(22px, env(safe-area-inset-top)) var(--gutter) calc(var(--hud-h) + 18px);
+}
+.scene > .scene-inner {
+  width: min(100%, 980px);
+}
+.scene-mode {
+  margin-bottom: clamp(8px, 1.6svh, 14px);
+}
+.scene-title {
+  font-size: clamp(1.7rem, min(7.4vw, 5.2svh), 3rem);
+  margin-bottom: clamp(10px, 2svh, 18px);
+}
+
+/* Create a Sim: name tag, aspiration and traits in a row, facts as a 2x2 grid */
+.cas-grid {
+  gap: clamp(12px, 2.2svh, 22px);
+}
+.nametag-name {
+  padding: 10px 16px 12px;
+  font-size: clamp(1.5rem, min(7vw, 4.6svh), 2.3rem);
+}
+.aspiration {
+  margin-top: clamp(10px, 1.8svh, 16px);
+}
+.aspiration-icon {
+  width: 44px;
+  height: 44px;
+}
+.aspiration-icon svg {
+  width: 22px;
+  height: 22px;
+}
+.traits {
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: clamp(12px, 2.2svh, 22px);
+}
+.trait {
+  flex: 1 1 0;
+  width: auto;
+  font-size: 0.7rem;
+}
+.hex {
+  width: clamp(44px, 7.4svh, 60px);
+  height: auto;
+  aspect-ratio: 60 / 68;
+}
+.hex svg {
+  width: 45%;
+  height: 45%;
+}
+.sheet-head {
+  padding: 10px 16px;
+}
+.facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 14px;
+  padding: 2px 16px;
+}
+.fact {
+  grid-template-columns: 1fr;
+  gap: 2px;
+  padding: clamp(8px, 1.4svh, 12px) 0;
+}
+.fact:nth-child(n + 3) {
+  border-bottom: 0;
+}
+.fact dt {
+  font-size: 0.74rem;
+}
+.fact dd {
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+.sheet-need {
+  padding: clamp(10px, 1.8svh, 16px) 16px;
+}
+.sheet-need p {
+  margin-top: 6px;
+}
+
+/* Live Mode: the lot fills the screen, what's on now sits over it, and the
+   whole rundown is the action queue along the bottom. */
+.live {
+  justify-content: space-between;
+  gap: 16px;
+  color: #fff;
+  background: #4d9744;
+}
+.live > .lot-img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 52% 40%;
+}
+.live::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(8, 22, 60, 0.6) 0%, rgba(8, 22, 60, 0) 32%, rgba(8, 22, 60, 0) 42%, rgba(8, 18, 44, 0.82) 100%);
+}
+.live-top,
+.live-bottom {
+  width: min(100%, 720px);
+  margin: 0 auto;
+  display: grid;
+  gap: 10px;
+}
+.live-top {
+  justify-items: start;
+}
+.live-top .scene-mode,
+.live-top .scene-title {
+  margin: 0;
+}
+.live-top .scene-title {
+  color: #fff;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+}
+.live-bottom {
+  gap: 12px;
+}
+.now-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.97);
+  color: var(--ink);
+  box-shadow: 0 20px 40px -22px rgba(0, 10, 40, 0.9);
+}
+.now-card .session-badge {
+  grid-row: auto;
+  width: 50px;
+  height: 50px;
+  font-size: 0.74rem;
+}
+.now-text {
+  display: grid;
+  gap: 1px;
+  line-height: 1.2;
+}
+.now-text small {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--label);
+}
+.now-text b {
+  font-size: 1.12rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.now-text time {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.now-card .capsule {
+  grid-column: 1 / -1;
+  height: 12px;
+}
+.now-card .capsule > i {
+  background: var(--c);
+  transition: width 120ms linear;
+}
+.now-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+.queue {
+  padding: 10px 0 12px;
+  border-radius: 18px;
+  background: rgba(10, 18, 44, 0.72);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.queue-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  padding: 0 14px 8px;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+.queue-head span:first-child {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #fff;
+}
+.queue .sessions {
+  display: flex;
+  gap: 8px;
+  padding: 0 14px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding: 0 14px;
+  scrollbar-width: none;
+  columns: auto;
+}
+.queue .sessions::-webkit-scrollbar {
+  display: none;
+}
+.queue .sessions li {
+  flex: none;
+  scroll-snap-align: start;
+}
+.queue .session {
+  display: grid;
+  grid-template-columns: none;
+  align-content: start;
+  gap: 4px;
+  width: 116px;
+  height: 100%;
+  padding: 8px 10px 10px;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.queue .session:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+.queue li[data-state="now"] .session {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--c);
+}
+.queue li[data-state="done"] .session {
+  opacity: 0.55;
+}
+.session-time {
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--c) 70%, #fff);
+}
+.queue li[data-state="now"] .session-time {
+  color: color-mix(in srgb, var(--c) 70%, #0d2a55);
+}
+.session-title {
+  min-height: 2.4em;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.queue .session > i {
+  position: relative;
+  height: 4px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: rgba(127, 140, 170, 0.35);
+}
+.queue .session > i::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--fill, 0) * 100%);
+  background: var(--c);
+}
+
+/* Build Mode: the map takes whatever room the lot card leaves */
+@media (max-width: 859px) {
+  .build > .scene-inner {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+  .build-grid {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: minmax(140px, 1fr) auto;
+  }
+  .blueprint {
+    aspect-ratio: auto;
+    min-height: 140px;
+  }
+}
+.lot-panel {
+  gap: 10px;
+  padding: 16px;
+}
+.lot-name {
+  font-size: 1.35rem;
+}
+.lot-facts div {
+  padding: 8px 12px;
+}
+.lot-facts dd {
+  font-size: 0.95rem;
+}
+.lot-tip {
+  font-size: 0.84rem;
+}
+
+/* Memories */
+.gallery {
+  min-height: 100svh;
+}
+.albums {
+  padding-bottom: clamp(12px, 2.4svh, 22px);
+}
+.album {
+  flex-basis: min(58vw, 30svh, 240px);
+}
+
+/* RSVP: one short step at a time */
+.steps {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 14px 20px 0;
+  list-style: none;
+}
+.steps li {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--rule);
+}
+.steps li[data-state="done"] {
+  background: var(--label);
+}
+.steps li[data-state="now"] {
+  background: var(--lime);
+}
+.form {
+  padding-top: 14px;
+}
+.form-step {
+  display: grid;
+  gap: 16px;
+}
+.form-step[hidden] {
+  display: none;
+}
+.dialog-actions .chip {
+  flex: none;
+}

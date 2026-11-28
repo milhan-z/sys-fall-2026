@@ -1,1 +1,31 @@
-# sys-fall-2026
+# See You Soon, Fall 2026
+
+Invitation site for the ITS Global Engagement farewell party, styled after a life-sim game.
+Next.js 15 (App Router), TypeScript, Tailwind v4 (only for the reset; styles live in `app/globals.css`).
+
+All the words a guest reads are in `data/site.ts`. Edit there, push, Vercel redeploys.
+
+## RSVP to Google Sheets
+
+The form posts to `/api/rsvp`, which forwards the answer to a Google Apps Script web app bound to the response sheet.
+
+1. Open the response sheet. Row 1 must hold the column titles (Timestamp, Name, Study Program, buddy, dietary, memory wall...).
+2. Extensions > Apps Script. Replace the code with `apps-script/Code.gs`. Save.
+3. Deploy > New deployment > type Web app. Execute as: Me. Who has access: Anyone. Deploy, allow access, copy the Web app URL (ends in `/exec`).
+4. In Vercel: Project > Settings > Environment Variables, add `SHEETS_WEBAPP_URL` with that URL (Production and Preview). Redeploy.
+5. Check: open the `/exec` URL in a browser, it should show `{"ok":true,...}`. Then send a test RSVP from the site.
+
+The script matches answers to columns by the words in each header (name, study/program, buddy, dietary, memory/photo/drive, timestamp), so the admin's sheet works without renaming. If a column can't be matched it stays empty. After changing the script, use Deploy > Manage deployments > Edit > New version, so the URL stays the same.
+
+If the sheet is unreachable, the RSVP is printed in the Vercel function logs (`[rsvp] Could not write to sheet`) so nothing is lost.
+
+## Music
+
+"It's the Sims" by Ilan Eshkeri, played through the official YouTube embed (`site.music.youtubeId`). It starts only when the guest presses Play. If a phone blocks it, the music button at the bottom right asks for one more tap.
+
+## Develop
+
+```
+npm install
+npm run dev
+```

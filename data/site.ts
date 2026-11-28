@@ -1,0 +1,257 @@
+/**
+ * SEE YOU SOON, FALL 2026 (ITS Global Engagement)
+ * Every word a guest reads lives here. Edit, save, redeploy.
+ *
+ * Values marked MOCK are placeholders until the committee confirms them.
+ */
+
+export type Emotion = "happy" | "energized" | "confident" | "playful" | "inspired" | "tense";
+
+export const EMOTION_COLOR: Record<Emotion, string> = {
+  // community-compiled Sims 4 emotion colours (Sims Wiki, "Emotion")
+  happy: "#28b552",
+  energized: "#9dc948",
+  confident: "#3279c2",
+  playful: "#b646ad",
+  inspired: "#33bcc1",
+  tense: "#df841c",
+};
+
+/** White or dark text, whichever reads better on an emotion colour. */
+export function inkOn(hex: string) {
+  const c = hex.replace("#", "").match(/../g)!.map((h) => {
+    const v = parseInt(h, 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  const L = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  const vsWhite = 1.05 / (L + 0.05);
+  const vsInk = (L + 0.05) / 0.074; // #0d2a55
+  return vsWhite >= vsInk ? "#ffffff" : "#0d2a55";
+}
+
+export interface AgendaItem {
+  start: string; // "13:00", WIB
+  end: string;
+  title: string;
+  note?: string;
+  emotion: Emotion;
+}
+
+export const site = {
+  meta: {
+    title: "See You Soon Fall 2026 | ITS Global Engagement",
+    description:
+      "Sul sul! One last afternoon with ITS Global Engagement before the Fall 2026 students fly home. Saturday 19 December, Tower 2 ITS.",
+  },
+
+  household: "ITS Global Engagement",
+  title: ["See You", "Soon"],
+  edition: "Fall 2026",
+
+  hero: {
+    greeting: "Sul sul!",
+    line: "You're invited to our farewell party for the Fall 2026 international students.",
+  },
+
+  // The opening screen takes turns through these, like the game's loading
+  // screen. Each one restyles the title the way a pack's key art does: one
+  // fill colour, a darker extruded edge, a pill under the name.
+  // The flashbacks are MOCK until the committee confirms this semester's events.
+  slides: [
+    {
+      id: "farewell",
+      label: "Fall 2026 Farewell",
+      tip: "Sul sul! You're invited to our farewell party for the Fall 2026 international students.",
+      bg: null, // the drawn violet stage
+      chars: "/art/cast.webp",
+      framing: "stage",
+      fx: "confetti",
+      focus: "50% 50%",
+      fill: "#ffffff",
+      depth: "#3b22ad",
+      pill: "#9bd431",
+      pillInk: "#1e3a05",
+    },
+    {
+      id: "oweek",
+      label: "Flashback: O-Week",
+      tip: "O-Week, when everyone still needed the campus map.",
+      bg: "/art/bg-oweek.webp",
+      chars: "/art/chars-oweek.webp",
+      framing: "knees",
+      fx: "confetti",
+      focus: "50% 50%",
+      fill: "#ffd84a",
+      depth: "#b8541a",
+      pill: "#ffffff",
+      pillInk: "#8a3c0c",
+    },
+    {
+      id: "globalnight",
+      label: "Flashback: Global Night",
+      tip: "Global Night, when food from every home ended up on one long table.",
+      bg: "/art/bg-gn.webp",
+      chars: "/art/chars-gn.webp",
+      framing: "knees",
+      fx: "glow",
+      focus: "50% 40%",
+      fill: "#ffd166",
+      depth: "#a3123f",
+      pill: "#ff4f7b",
+      pillInk: "#ffffff",
+    },
+    {
+      id: "jcc",
+      label: "Flashback: JCC",
+      tip: "JCC, where everyone learned that jamu tastes exactly like it looks.",
+      bg: "/art/bg-jcc.webp",
+      chars: "/art/chars-jcc.webp",
+      framing: "knees",
+      fx: "sparkle",
+      focus: "50% 40%",
+      fill: "#fff3b0",
+      depth: "#1f6b3a",
+      pill: "#ffb703",
+      pillInk: "#3a2600",
+    },
+    {
+      id: "sports",
+      label: "Flashback: Sports Day",
+      tip: "Sports Day, where nobody remembers the score but everyone remembers the smash.",
+      bg: "/art/bg-sports.webp",
+      chars: "/art/chars-sports.webp",
+      framing: "knees",
+      fx: "sparkle",
+      focus: "50% 40%",
+      fill: "#ffffff",
+      depth: "#1356b8",
+      pill: "#c6f432",
+      pillInk: "#173300",
+    },
+    {
+      id: "bromo",
+      label: "Flashback: Bromo",
+      tip: "Bromo, when a 3 AM alarm turned out to be worth it.",
+      bg: "/art/bg-bromo.webp",
+      chars: "/art/chars-bromo.webp",
+      framing: "knees",
+      fx: "dust",
+      focus: "50% 40%",
+      fill: "#ffe0a3",
+      depth: "#7a2e12",
+      pill: "#ff7a3d",
+      pillInk: "#ffffff",
+    },
+  ] as {
+    id: string;
+    label: string;
+    tip: string;
+    bg: string | null;
+    chars: string | null;
+    /** "stage": full-body Sims standing on the ring; "knees": key-art crop, cut by the bottom edge */
+    framing: "stage" | "knees";
+    fx: "confetti" | "glow" | "dust" | "sparkle" | null;
+    focus: string;
+    fill: string;
+    depth: string;
+    pill: string;
+    pillInk: string;
+  }[],
+
+  event: {
+    // From the committee's Fall 2026 rundown. Still MOCK until final.
+    dateLabel: "Saturday, 19 December 2026",
+    dateShort: "Sat, 19 Dec",
+    timeLabel: "12:30 – 16:10 WIB",
+    start: "2026-12-19T12:30:00+07:00",
+    end: "2026-12-19T16:10:00+07:00",
+    place: "Tower 2 ITS, 11th floor",
+    dresscode: "Announced soon", // MOCK
+    aspiration: "Send off the Fall 2026 students properly",
+    traits: [
+      { label: "Live band", emotion: "energized" },
+      { label: "Gift exchange", emotion: "playful" },
+      { label: "Games", emotion: "confident" },
+      { label: "Certificates", emotion: "inspired" },
+    ] as { label: string; emotion: Emotion }[],
+  },
+
+  agenda: [
+    { start: "12:30", end: "13:00", title: "Registration", note: "Grab your name tag on the 11th floor", emotion: "confident" },
+    { start: "13:00", end: "13:15", title: "Band performance", emotion: "energized" },
+    { start: "13:15", end: "13:25", title: "Opening", emotion: "happy" },
+    { start: "13:25", end: "13:35", title: "Welcome from Pak Unggul", emotion: "inspired" },
+    { start: "13:35", end: "13:50", title: "Testimonies", note: "The spin wheel picks who shares, by arrival order", emotion: "playful" },
+    { start: "13:50", end: "14:00", title: "Certificates", emotion: "inspired" },
+    { start: "14:00", end: "14:20", title: "Games and awards", emotion: "playful" },
+    { start: "14:20", end: "14:35", title: "Aftermovie premiere", emotion: "happy" },
+    { start: "14:35", end: "14:55", title: "Mini concert", emotion: "energized" },
+    { start: "14:55", end: "15:10", title: "Group photos and closing", emotion: "happy" },
+    { start: "15:10", end: "16:10", title: "Eat together", emotion: "happy" },
+  ] as AgendaItem[],
+
+  venue: {
+    name: "Tower 2 ITS",
+    floor: "11th floor",
+    lotType: "Hangout",
+    neighborhood: "Kampus ITS Sukolilo, Surabaya",
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Tower+2+ITS+Sukolilo+Surabaya",
+    mapEmbedUrl: "https://www.google.com/maps?q=Tower+2+ITS+Sukolilo+Surabaya&z=17&output=embed",
+  },
+
+  memories: {
+    // MOCK: the photos are still being collected. Each album borrows its
+    // flashback slide's art for the cover. Add real photos like
+    // { src: "/images/gallery/jcc/01.jpg", caption: "Ice breakers" }; an
+    // entry without src shows as an empty frame.
+    albums: [
+      { id: "oweek", title: "O-Week", tint: "#f2a21b", photos: [{ caption: "Registration day" }, { caption: "First campus tour" }, { caption: "Welcome dance" }, { caption: "Everyone's first group photo" }] },
+      { id: "globalnight", title: "Global Night", tint: "#e0457b", photos: [{ caption: "Food booths" }, { caption: "Sate on the grill" }, { caption: "Games under the lights" }, { caption: "Late-night dancing" }] },
+      { id: "jcc", title: "JCC", tint: "#2f9e6a", photos: [{ caption: "Ice breakers" }, { caption: "The spring pool" }, { caption: "Jamu tasting" }, { caption: "Gazebo naps" }] },
+      { id: "sports", title: "Sports Day", tint: "#2f7fd6", photos: [{ caption: "Badminton finals" }, { caption: "Night basketball" }, { caption: "The cheering squad" }, { caption: "Medals" }] },
+      { id: "bromo", title: "Bromo", tint: "#e86a2c", photos: [{ caption: "3 AM jeep ride" }, { caption: "Sunrise at the viewpoint" }, { caption: "The sea of sand" }, { caption: "Frozen but happy" }] },
+    ] as { id: string; title: string; tint: string; photos: { src?: string; caption?: string }[] }[],
+  },
+
+  rsvp: {
+    deadlineLabel: "Please reply by Wednesday, 16 December", // MOCK
+    fields: {
+      name: "Full name",
+      studyProgram: "Study program",
+      buddy: "Who is your buddy GE?",
+      buddyHint: 'Your daily life buddy, not your department buddy. For example "Najwa".',
+      dietary: "Any dietary restrictions or preferences?",
+      dietaryHint: 'Write "-" if you have none.',
+      memory: "Your favorite photo for the memory wall",
+      memoryHint: 'Paste a Google Drive link and set access to "Anyone with the link can view".',
+    },
+  },
+
+  // Generated scene art. Leave null until the file is in public/art, and the
+  // screen falls back to drawn shapes.
+  art: {
+    cast: "/art/cast.webp" as string | null, // transparent PNG of the Sims standing on the stage
+    lot: "/art/lot.jpg" as string | null, // 3/4 cutaway of the venue lot, behind the schedule
+  },
+
+  music: {
+    // "It's the Sims" by Ilan Eshkeri, from the composer's official YouTube topic channel.
+    youtubeId: "PRVmKCAiRGE",
+    title: "It's the Sims",
+    artist: "Ilan Eshkeri",
+    volume: 45,
+  },
+
+  loadingLines: [
+    "Reticulating splines",
+    "Wrapping presents for the gift exchange",
+    "Teaching the band the last chorus",
+    "Frying pisang goreng",
+    "Oiling the testimony spin wheel",
+    "Printing certificates",
+    "Finding your buddy in the crowd",
+    "Taking the lift to the 11th floor",
+    "Rendering one more group photo",
+    "Turning goodbyes into see-you-soons",
+  ],
+} as const;
