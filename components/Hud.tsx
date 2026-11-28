@@ -30,12 +30,13 @@ export default function Hud() {
   }, []);
 
   // The card shows for a few seconds each time the song starts, then folds back into the button.
+  // Same when the browser blocks the song, so the hint never sits on top of the page.
   useEffect(() => {
-    if (!playing) return;
+    if (!playing && !blocked) return;
     setToast(true);
     const id = window.setTimeout(() => setToast(false), 4200);
     return () => window.clearTimeout(id);
-  }, [playing]);
+  }, [playing, blocked]);
 
   const happy = Boolean(rsvpName);
 
@@ -54,7 +55,7 @@ export default function Hud() {
 
         {!unavailable && (
           <div className="radio" data-state={blocked ? "blocked" : playing ? "playing" : "paused"}>
-            <p className={toast || blocked ? "radio-card is-open" : "radio-card"} aria-live="polite">
+            <p className={toast ? "radio-card is-open" : "radio-card"} aria-live="polite">
               <small>{blocked ? "Music is off" : "Now playing"}</small>
               <b>{blocked ? "Tap to play the Sims theme" : site.music.title}</b>
             </p>
