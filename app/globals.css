@@ -3059,6 +3059,7 @@ html {
   letter-spacing: -0.02em;
 }
 .cell-need dd {
+  padding-block: 9px 3px;
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
@@ -3088,6 +3089,7 @@ html {
   height: 18px;
 }
 .need-bar .capsule {
+  display: block;
   height: 18px;
   border-radius: 999px;
 }
@@ -3159,6 +3161,8 @@ html {
 
 /* Live Mode */
 .live .scene-head {
+  justify-self: stretch;
+  min-width: 0;
   margin: 0;
 }
 .now-card {
