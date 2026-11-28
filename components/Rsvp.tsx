@@ -123,9 +123,6 @@ export default function Rsvp() {
       aria-labelledby="rsvp-title"
     >
       <div className="scene-inner">
-        <p className="scene-mode slide">
-          <i aria-hidden="true" /> RSVP
-        </p>
         {rsvpName ? (
           <div className="dialog slide from-below" aria-live="polite">
             <div className="dialog-head">

@@ -108,9 +108,6 @@ export default function Agenda() {
         <img className="lot-img" src={site.art.lot} alt="" loading="lazy" />
       )}
       <div className="live-top">
-        <p className="scene-mode slide">
-          <i aria-hidden="true" /> Live Mode
-        </p>
         <h2 id="rundown-title" className="scene-title slide" style={{ "--i": 1 } as React.CSSProperties}>
           How the afternoon goes
         </h2>

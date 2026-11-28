@@ -30,10 +30,7 @@ export default function Memories() {
   return (
     <section ref={ref} id="memories" className="scene gallery" data-in={inView} aria-labelledby="memories-title">
       <div className="scene-inner">
-        <p className="scene-mode slide">
-          <i aria-hidden="true" /> Gallery
-        </p>
-        <h2 id="memories-title" className="scene-title slide" style={{ "--i": 1 } as React.CSSProperties}>
+        <h2 id="memories-title" className="scene-title">
           Memories
         </h2>
         <p className="gallery-lede slide" style={{ "--i": 2 } as React.CSSProperties}>

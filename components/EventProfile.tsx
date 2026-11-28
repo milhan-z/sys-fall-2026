@@ -23,7 +23,7 @@ function socialNeed(now: number) {
   const today = jakartaNow(new Date(now)).date === jakartaNow(new Date(start)).date;
   if (today) return { fill: 0.96, label: "Today", note: "Party starts at 12:30. Bring your buddy." };
   const fill = Math.max(0.08, Math.min(0.92, 1 - days / 45));
-  return { fill, label: days === 1 ? "1 day to go" : `${days} days to go`, note: "Fills up as the party gets closer." };
+  return { fill, label: days === 1 ? "1 day to go" : `${days} days to go`, note: "" };
 }
 
 const needColor = (f: number) => (f < 0.34 ? "var(--need-orange)" : f < 0.67 ? "var(--need-yellow)" : "var(--need-green)");
@@ -44,49 +44,11 @@ export default function EventProfile() {
   return (
     <section ref={ref} id="details" className="scene cas" data-in={inView} aria-labelledby="details-title">
       <div className="scene-inner cas-grid">
-        <div>
-          <p className="scene-mode slide">
-            <i aria-hidden="true" /> Create a Sim
-          </p>
-          <div className="nametag slide" style={{ "--i": 1 } as React.CSSProperties}>
-            <span className="nametag-head">HELLO, MY NAME IS</span>
-            <h2 id="details-title" className="nametag-name">
-              See You Soon
-              <small>{site.edition} farewell, hosted by {site.household}</small>
-            </h2>
-          </div>
-
-          <div className="aspiration slide" style={{ "--i": 2 } as React.CSSProperties}>
-            <span className="aspiration-icon">
-              <Glyph name="star" />
-            </span>
-            <p>
-              Aspiration
-              <b>{e.aspiration}</b>
-            </p>
-          </div>
-
-          <ul className="traits" aria-label="Traits">
-            {e.traits.map((t, i) => (
-              <li key={t.label} className="trait slide" style={{ "--i": 3 + i } as React.CSSProperties}>
-                <span className="hex" style={{ "--c": EMOTION_COLOR[t.emotion] } as React.CSSProperties}>
-                  <Glyph name={TRAIT_GLYPH[t.label] ?? "star"} />
-                </span>
-                {t.label}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <article className="sheet slide from-right" style={{ "--i": 2 } as React.CSSProperties}>
-          <div className="sheet-head">
-            <h3 className="sheet-title">Event details</h3>
-          </div>
+        <article className="sheet" aria-labelledby="details-title">
+          <h2 id="details-title" className="sheet-title">
+            {e.dateLabel}
+          </h2>
           <dl className="facts">
-            <div className="fact">
-              <dt>Date</dt>
-              <dd>{e.dateLabel}</dd>
-            </div>
             <div className="fact">
               <dt>Time</dt>
               <dd>{e.timeLabel}</dd>
@@ -121,9 +83,32 @@ export default function EventProfile() {
                 <i style={{ "--fill": fill, "--c": needColor(need?.fill ?? 0) } as React.CSSProperties} />
               </span>
             </div>
-            <p>{need?.note ?? " "}</p>
+            {need?.note && <p>{need.note}</p>}
           </div>
         </article>
+
+        <div>
+          <div className="aspiration">
+            <span className="aspiration-icon">
+              <Glyph name="star" />
+            </span>
+            <p>
+              Aspiration
+              <b>{e.aspiration}</b>
+            </p>
+          </div>
+
+          <ul className="traits" aria-label="Traits">
+            {e.traits.map((t) => (
+              <li key={t.label} className="trait">
+                <span className="hex" style={{ "--c": EMOTION_COLOR[t.emotion] } as React.CSSProperties}>
+                  <Glyph name={TRAIT_GLYPH[t.label] ?? "star"} />
+                </span>
+                {t.label}
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   );
