@@ -54,6 +54,8 @@ html.booting body {
 body {
   margin: 0;
   font-family: var(--font);
+  /* Lexend runs a touch wider than the game's Sims Sans; pull it in to match. */
+  letter-spacing: -0.015em;
   color: var(--ink);
   background: var(--stage-top);
   min-height: 100dvh;
@@ -237,7 +239,7 @@ body {
   margin: 0;
   font-size: clamp(2.6rem, 12vw, 4.6rem);
   line-height: 0.92;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.035em;
 }
 .boot-edition {
@@ -1024,7 +1026,7 @@ html.booting .pack-pill {
 }
 .ribbon-label {
   font-size: 1.35rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.01em;
 }
 .ribbon small {
@@ -1116,7 +1118,7 @@ html.booting .menu .enter {
   margin: 0 0 18px;
   font-size: clamp(1.9rem, 7.4vw, 3rem);
   line-height: 1;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.03em;
 }
 
@@ -1171,7 +1173,7 @@ html.booting .menu .enter {
 .nametag-name {
   padding: 12px 16px 14px;
   font-size: clamp(1.7rem, 7vw, 2.3rem);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.05;
 }
@@ -1645,7 +1647,7 @@ html.booting .menu .enter {
 .lot-name {
   margin: 0;
   font-size: 1.6rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.03em;
   color: var(--ink);
 }
@@ -1778,7 +1780,7 @@ html.booting .menu .enter {
   padding: 0 4px;
 }
 .album-label b {
-  font: 800 1.15rem/1.05 var(--font);
+  font: 700 1.15rem/1.05 var(--font);
   letter-spacing: -0.01em;
   color: var(--tint);
 }
@@ -2041,7 +2043,7 @@ html.booting .menu .enter {
   color: #2fa84a;
   font-size: 0.7rem;
   font-style: normal;
-  font-weight: 800;
+  font-weight: 700;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
 .moodlet h3 {
@@ -2073,7 +2075,7 @@ html.booting .menu .enter {
 .foot-big {
   margin: 0;
   font-size: 2rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.03em;
   color: #fff;
 }
@@ -2527,7 +2529,7 @@ html {
 }
 .now-text b {
   font-size: 1.12rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.01em;
 }
 .now-text time {
