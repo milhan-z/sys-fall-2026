@@ -3592,4 +3592,5 @@ html {
    Next button can sit above it; snapping comes back once typing stops. */
 html[data-typing] {
   scroll-snap-type: none;
+  scroll-behavior: auto;
 }

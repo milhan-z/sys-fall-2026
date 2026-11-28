@@ -69,8 +69,9 @@ export default function Rsvp() {
     }
   }, [values, step]);
 
-  // Phones: when the keyboard opens, keep the question and the Next button
-  // both above it, without the page jumping around.
+  // Phones: once the keyboard is up, move the page one time so the question
+  // and the Next button both sit above it. One move per field, no animation,
+  // and nothing listens to the page moving, so it settles and stays still.
   const fit = useCallback(() => {
     const vv = window.visualViewport;
     const el = document.activeElement as HTMLElement | null;
@@ -86,7 +87,7 @@ export default function Rsvp() {
     delta = Math.min(delta, fr.top - top); // but never past the question
     if (fr.bottom - delta > bottom) delta = fr.bottom - bottom;
     if (fr.top - delta < top) delta = fr.top - top;
-    if (Math.abs(delta) > 4) window.scrollBy({ top: delta, behavior: "smooth" });
+    if (Math.abs(delta) > 24) window.scrollBy({ top: delta, behavior: "instant" as ScrollBehavior });
   }, []);
 
   useEffect(() => {
@@ -94,15 +95,29 @@ export default function Rsvp() {
     const root = document.documentElement;
     const box = form.current;
     if (!box) return;
-    let t = 0;
-    const later = () => {
-      window.clearTimeout(t);
-      t = window.setTimeout(fit, 120);
+    let settle = 0;
+    let cap = 0;
+    let armed = false;
+    const done = () => {
+      window.clearTimeout(settle);
+      window.clearTimeout(cap);
+      vv?.removeEventListener("resize", wait);
+      if (armed) fit();
+      armed = false;
+    };
+    // the keyboard grows over a few frames: act once it has stopped
+    const wait = () => {
+      window.clearTimeout(settle);
+      settle = window.setTimeout(done, 250);
     };
     const onIn = (e: FocusEvent) => {
       if ((e.target as HTMLElement).tagName !== "INPUT") return;
       root.dataset.typing = "";
-      later();
+      armed = true;
+      vv?.addEventListener("resize", wait);
+      wait();
+      window.clearTimeout(cap);
+      cap = window.setTimeout(done, 900);
     };
     const onOut = () => {
       window.setTimeout(() => {
@@ -111,12 +126,12 @@ export default function Rsvp() {
     };
     box.addEventListener("focusin", onIn);
     box.addEventListener("focusout", onOut);
-    vv?.addEventListener("resize", later);
     return () => {
       box.removeEventListener("focusin", onIn);
       box.removeEventListener("focusout", onOut);
-      vv?.removeEventListener("resize", later);
-      window.clearTimeout(t);
+      vv?.removeEventListener("resize", wait);
+      window.clearTimeout(settle);
+      window.clearTimeout(cap);
       delete root.dataset.typing;
     };
   }, [fit, rsvpName]);
