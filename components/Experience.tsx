@@ -273,7 +273,7 @@ export default function Experience({ children }: { children: React.ReactNode }) 
                 <button ref={playBtn} className="boot-play slant" onClick={enter}>
                   <SimsType k="play" />
                 </button>
-                <p className="boot-hint">Turn your sound on for the theme</p>
+                <p className="boot-hint">Turn your sound on for the song</p>
               </div>
             )}
             <span className="boot-bob" aria-hidden="true">
