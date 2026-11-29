@@ -3594,3 +3594,121 @@ html[data-typing] {
   scroll-snap-type: none;
   scroll-behavior: auto;
 }
+
+/* ── Audit 2 ─────────────────────────────────────────────────────────────── */
+
+/* On the main menu, when the browser held the music back, the music button
+   sits top-right so it never covers the menu tabs; its card opens below it. */
+.hud.is-menu {
+  top: max(12px, env(safe-area-inset-top));
+  bottom: auto;
+  padding-bottom: 0;
+}
+.hud.is-menu .mood {
+  display: none;
+}
+.hud.is-menu .hud-inner {
+  justify-content: end;
+  align-items: start;
+}
+.hud.is-menu .radio-card {
+  top: calc(100% + 10px);
+  bottom: auto;
+  transform: translateY(-8px);
+  transform-origin: top right;
+}
+.hud.is-menu .radio-card.is-open {
+  transform: none;
+}
+
+/* A screen taller than the window (large text, landscape phone) would trap
+   its bottom under mandatory snapping, so snapping turns gentle there. */
+html[data-snap="loose"]:not([data-typing]) {
+  scroll-snap-type: y proximity;
+}
+html[data-snap="loose"] :is(.menu, .scene) {
+  scroll-snap-stop: normal;
+}
+
+/* Create a Sim on a wide screen: the Sim's side on the left (name tab,
+   aspiration, traits), the facts panel on the right, like the game. */
+@media (min-width: 860px) {
+  .cas-grid {
+    width: min(100%, 920px);
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-areas:
+      "tab cells"
+      "asp cells"
+      "traits cells";
+    grid-template-rows: auto auto 1fr;
+    column-gap: 48px;
+    align-items: start;
+  }
+  .cas-grid > .cas-tab {
+    grid-area: tab;
+  }
+  .cas-grid > .cells {
+    grid-area: cells;
+  }
+  .cas-grid > .aspiration {
+    grid-area: asp;
+    margin-top: 0;
+  }
+  .cas-grid > .traits {
+    grid-area: traits;
+  }
+}
+
+/* Rundown queue on a wide screen: room for the edge fade, so the first
+   bubble isn't clipped by it. */
+@media (min-width: 760px) {
+  .q {
+    margin-inline: -24px;
+    padding-inline: 24px;
+  }
+}
+
+/* RSVP: the first question, can you come. Two rows like the game's dialog
+   choices; the yes is the filled one. */
+.attend-pick {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 2px;
+}
+.attend {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-height: 56px;
+  padding: 11px 16px 12px;
+  border: 2px solid var(--cell-line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.attend b {
+  font-size: 1rem;
+  font-weight: 700;
+}
+.attend small {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+.attend:not(.is-no) {
+  border-color: var(--lime-deep);
+  background: linear-gradient(180deg, #b4e34f, var(--lime));
+  color: var(--lime-ink);
+}
+.attend:not(.is-no) small {
+  color: rgba(30, 58, 5, 0.75);
+}
+.attend:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+.dialog-actions[data-pick] {
+  justify-content: start;
+}

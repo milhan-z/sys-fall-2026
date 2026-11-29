@@ -9,13 +9,13 @@ All the words a guest reads are in `data/site.ts`. Edit there, push, Vercel rede
 
 The form posts to `/api/rsvp`, which forwards the answer to a Google Apps Script web app bound to the response sheet.
 
-1. Open the response sheet. Row 1 must hold the column titles (Timestamp, Name, Study Program, buddy, dietary, memory wall...).
+1. Open the response sheet. Row 1 must hold the column titles (Timestamp, Attending, Name, Study Program, buddy, dietary, memory wall, Note...). Add an "Attending" and a "Note" column if the sheet doesn't have them: guests who can't come send only their name, study program and a note..
 2. Extensions > Apps Script. Replace the code with `apps-script/Code.gs`. Save.
 3. Deploy > New deployment > type Web app. Execute as: Me. Who has access: Anyone. Deploy, allow access, copy the Web app URL (ends in `/exec`).
 4. In Vercel: Project > Settings > Environment Variables, add `SHEETS_WEBAPP_URL` with that URL (Production and Preview). Redeploy.
 5. Check: open the `/exec` URL in a browser, it should show `{"ok":true,...}`. Then send a test RSVP from the site.
 
-The script matches answers to columns by the words in each header (name, study/program, buddy, dietary, memory/photo/drive, timestamp), so the admin's sheet works without renaming. If a column can't be matched it stays empty. After changing the script, use Deploy > Manage deployments > Edit > New version, so the URL stays the same.
+The script matches answers to columns by the words in each header (name, study/program, buddy, dietary, memory/photo/drive, attending/hadir, note/message/pesan, timestamp), so the admin's sheet works without renaming. If a column can't be matched it stays empty. After changing the script, use Deploy > Manage deployments > Edit > New version, so the URL stays the same.
 
 If the sheet is unreachable, the RSVP is printed in the Vercel function logs (`[rsvp] Could not write to sheet`) so nothing is lost.
 

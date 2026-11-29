@@ -125,11 +125,11 @@ export default function Memories() {
                 <span className="album-cover" aria-hidden="true">
                   {c.bg && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img className="album-bg" src={c.bg} alt="" loading="lazy" />
+                    <img className="album-bg" src={c.bg.replace(/\.webp$/, "-card.webp")} alt="" loading="lazy" decoding="async" />
                   )}
                   {c.chars && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img className="album-chars" src={c.chars} alt="" loading="lazy" />
+                    <img className="album-chars" src={c.chars} alt="" loading="lazy" decoding="async" />
                   )}
                 </span>
                 <span className="album-body">

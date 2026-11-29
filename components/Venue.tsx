@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { site } from "@/data/site";
 import { pop } from "@/lib/sound";
 import SimsType from "./SimsType";
@@ -8,6 +9,17 @@ import { useInView } from "./useInView";
 export default function Venue() {
   const [ref, inView] = useInView<HTMLElement>();
   const v = site.venue;
+  // Google's map is heavy, so it only starts loading once the guest is a
+  // screen or so away from it, not while the loading screen plays.
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || near) return;
+    if (!("IntersectionObserver" in window)) return setNear(true);
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "120% 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref, near]);
   return (
     <section ref={ref} id="venue" className="scene build" data-in={inView} aria-labelledby="venue-title">
       <div className="scene-inner">
@@ -17,7 +29,7 @@ export default function Venue() {
 
         <div className="build-grid">
           <div className="blueprint">
-            <iframe title={`Map of ${v.name}`} src={v.mapEmbedUrl} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+            {near && <iframe title={`Map of ${v.name}`} src={v.mapEmbedUrl} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />}
           </div>
 
           {/* Lot info, cut like the main menu's cards: one corner square, the rest rounded */}

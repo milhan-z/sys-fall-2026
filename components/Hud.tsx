@@ -11,7 +11,7 @@ import { useExperience } from "./Experience";
  * pops a "now playing" card when the song starts, like the game's radio.
  */
 export default function Hud() {
-  const { rsvpName, music, toggleMusic } = useExperience();
+  const { rsvpName, rsvpGoing, music, toggleMusic } = useExperience();
   const playing = music === "playing";
   const blocked = music === "blocked";
   const unavailable = music === "failed";
@@ -38,10 +38,10 @@ export default function Hud() {
     return () => window.clearTimeout(id);
   }, [playing, blocked]);
 
-  const happy = Boolean(rsvpName);
+  const happy = Boolean(rsvpName) && rsvpGoing;
 
   return (
-    <div className={atMenu && !blocked ? "hud is-away" : "hud"} aria-label="Status">
+    <div className={atMenu ? (blocked ? "hud is-menu" : "hud is-away") : "hud"} aria-label="Status">
       <div className="hud-inner">
         <a className="mood press" href="#rsvp" data-mood={happy ? "happy" : "fine"}>
           <span className="mood-badge" aria-hidden="true">
@@ -49,7 +49,7 @@ export default function Hud() {
           </span>
           <span className="mood-panel">
             <b>{happy ? "Happy" : "Fine"}</b>
-            <small>{happy ? "You're on the guest list" : "RSVP and this turns green"}</small>
+            <small>{happy ? "You're on the guest list" : rsvpName ? "Thanks for letting us know" : "RSVP and this turns green"}</small>
           </span>
         </a>
 
@@ -73,8 +73,9 @@ export default function Hud() {
                   <i />
                 </span>
               ) : (
+                // a music note, so it doesn't read as a video's play button
                 <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" />
+                  <path d="M10 3.6v10.1a3.6 3.6 0 1 0 2 3.2V8.3l6-1.5V12a3.6 3.6 0 1 0 2 3.2V2z" />
                 </svg>
               )}
             </button>

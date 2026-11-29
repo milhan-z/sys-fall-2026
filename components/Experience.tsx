@@ -22,7 +22,9 @@ type Phase = "loading" | "ready" | "leaving" | "gone";
 interface Ctx {
   entered: boolean;
   rsvpName: string | null;
-  setRsvpName: (n: string | null) => void;
+  /** false when the guest replied that they can't come */
+  rsvpGoing: boolean;
+  setRsvpName: (n: string | null, going?: boolean) => void;
   music: MusicState;
   toggleMusic: () => void;
 }
@@ -35,6 +37,10 @@ export const useExperience = () => {
 };
 
 const RSVP_KEY = "sys-fall-2026-rsvp";
+// Set the first time a guest presses Play. Next visit, Play is ready after
+// the first flashback instead of the full lap; the rest keep turning behind it.
+const SEEN_KEY = "sys-fall-2026-seen";
+const GOING_KEY = "sys-fall-2026-rsvp-going";
 
 export default function Experience({ children }: { children: React.ReactNode }) {
   const [phase, setPhase] = useState<Phase>("loading");
@@ -44,34 +50,63 @@ export default function Experience({ children }: { children: React.ReactNode }) 
   const [shot, setShot] = useState(0);
   const [music, setMusic] = useState<MusicState>("idle");
   const [rsvpName, setRsvpNameState] = useState<string | null>(null);
+  const [rsvpGoing, setRsvpGoing] = useState(true);
   const ytHost = useRef<HTMLDivElement>(null);
   const boot = useRef<HTMLDivElement>(null);
   const lockup = useRef<HTMLDivElement>(null);
   const shots = useRef<HTMLDivElement>(null);
   const ready = useRef({ fonts: false, page: false });
   const playBtn = useRef<HTMLButtonElement>(null);
+  const seen = useRef(false);
 
   // returning guests who already replied
   useEffect(() => {
     try {
+      seen.current = localStorage.getItem(SEEN_KEY) === "1";
       const saved = localStorage.getItem(RSVP_KEY);
       if (saved) setRsvpNameState(saved);
+      if (localStorage.getItem(GOING_KEY) === "no") setRsvpGoing(false);
     } catch {
       /* storage blocked */
     }
   }, []);
 
-  const setRsvpName = useCallback((n: string | null) => {
+  const setRsvpName = useCallback((n: string | null, going = true) => {
     setRsvpNameState(n);
+    setRsvpGoing(going);
     try {
       if (n) localStorage.setItem(RSVP_KEY, n);
       else localStorage.removeItem(RSVP_KEY);
+      if (n && !going) localStorage.setItem(GOING_KEY, "no");
+      else localStorage.removeItem(GOING_KEY);
     } catch {
       /* storage blocked */
     }
   }, []);
 
   useEffect(() => onMusic(setMusic), []);
+
+  // Every section is laid out to fit one screen, and the page snaps from one
+  // to the next. If a section ends up taller than the screen (a phone on its
+  // side, large text in the phone's settings), strict snapping would jump
+  // past part of it, so the page switches to a gentle snap that lets you read.
+  useEffect(() => {
+    const root = document.documentElement;
+    const check = () => {
+      const vh = window.innerHeight;
+      const tall = Array.from(document.querySelectorAll<HTMLElement>(".menu, .scene")).some((s) => s.offsetHeight > vh + 4);
+      if (tall) root.dataset.snap = "loose";
+      else delete root.dataset.snap;
+    };
+    check();
+    const ro = new ResizeObserver(check);
+    document.querySelectorAll(".menu, .scene").forEach((s) => ro.observe(s));
+    window.addEventListener("resize", check);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", check);
+    };
+  }, []);
 
   // Everything starts loading at once, while the flashbacks play.
   useEffect(() => {
@@ -89,9 +124,10 @@ export default function Experience({ children }: { children: React.ReactNode }) 
       const elapsed = performance.now() - t0;
       const r = ready.current;
       const parts = (Number(r.fonts) + Number(r.page)) / 2;
-      setProgress((prev) => Math.max(prev, Math.min(elapsed / LAP_MS, 0.25 + parts * 0.75)));
+      setProgress((prev) => Math.max(prev, Math.min(elapsed / (seen.current ? SHOT_MS : LAP_MS), 0.25 + parts * 0.75)));
       setShot(Math.min(SHOTS.length - 1, Math.floor(elapsed / SHOT_MS)));
-      if ((parts === 1 && elapsed >= LAP_MS) || elapsed >= MAX_LOAD_MS) {
+      const lap = seen.current ? SHOT_MS : LAP_MS;
+      if ((parts === 1 && elapsed >= lap) || elapsed >= MAX_LOAD_MS) {
         setProgress(1);
         setPhase((ph) => (ph === "loading" ? "ready" : ph));
         window.clearInterval(id);
@@ -150,6 +186,11 @@ export default function Experience({ children }: { children: React.ReactNode }) 
   }, [phase === "gone"]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const enter = useCallback(() => {
+    try {
+      localStorage.setItem(SEEN_KEY, "1");
+    } catch {
+      /* storage blocked */
+    }
     pop("confirm");
     play();
     setPhase("leaving");
@@ -168,7 +209,7 @@ export default function Experience({ children }: { children: React.ReactNode }) 
   const sl = SHOTS[shot];
 
   return (
-    <ExperienceCtx.Provider value={{ entered: !booting, rsvpName, setRsvpName, music, toggleMusic }}>
+    <ExperienceCtx.Provider value={{ entered: !booting, rsvpName, rsvpGoing, setRsvpName, music, toggleMusic }}>
       <noscript>
         <style>{`.boot{display:none!important}html.booting,html.booting body{overflow:auto!important}`}</style>
       </noscript>
@@ -181,7 +222,7 @@ export default function Experience({ children }: { children: React.ReactNode }) 
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img className="boot-plate" src={soft(s.bg!)} alt="" style={{ objectPosition: s.focus }} />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className="boot-chars" src={s.chars!} alt="" fetchPriority={i === 0 ? "high" : "auto"} />
+                <img className="boot-chars" src={s.chars!} alt="" fetchPriority={i === 0 ? "high" : "low"} />
               </div>
             ))}
             <i className="boot-scrim" />

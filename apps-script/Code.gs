@@ -15,10 +15,12 @@ var SHEET_NAME = '';
 // Words that identify each column, checked against the header text (lower case).
 var COLUMNS = [
   { key: 'submittedAt', words: ['timestamp', 'waktu', 'submitted'] },
+  { key: 'attending', words: ['attend', 'coming', 'hadir', 'datang'] },
   { key: 'buddy', words: ['buddy'] },
   { key: 'dietary', words: ['dietary', 'diet', 'food', 'makan'] },
   { key: 'memory', words: ['memory', 'photo', 'foto', 'drive'] },
   { key: 'studyProgram', words: ['study', 'program', 'prodi', 'department', 'major'] },
+  { key: 'note', words: ['message', 'note', 'pesan', 'catatan'] },
   { key: 'submissionId', words: ['submission id', 'submission'] },
   { key: 'name', words: ['name', 'nama'] },
 ];

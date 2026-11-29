@@ -13,7 +13,7 @@ export default function Footer() {
         <br />
         Music: &ldquo;{site.music.title}&rdquo; by {site.music.artist}, played from YouTube.
         <br />
-        A fan-made invitation, not affiliated with EA or Maxis.
+        A fan-made invitation. Not endorsed by or affiliated with EA or its licensors.
       </p>
     </footer>
   );

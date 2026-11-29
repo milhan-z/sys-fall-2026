@@ -16,23 +16,28 @@ import Plumbob from "./Plumbob";
 import SimsType from "./SimsType";
 import { useInView } from "./useInView";
 
-// One screen at a time: the form is split into short steps.
-const STEPS: (keyof RsvpInput)[][] = [["name", "studyProgram"], ["buddy", "dietary"], ["memory"]];
+// The first question is whether they can come; the rest depends on it.
+// One screen at a time: a yes is split into short steps, a no is one screen.
+type Going = RsvpInput["attending"] | null;
+const YES_STEPS: (keyof RsvpInput)[][] = [["name", "studyProgram"], ["buddy", "dietary"], ["memory"]];
+const NO_STEPS: (keyof RsvpInput)[][] = [["name", "studyProgram", "note"]];
 
 // What's typed so far stays on the phone, so a reload or a closed tab
 // doesn't wipe the form. It's cleared once the RSVP is sent.
 const DRAFT_KEY = "sys-fall-2026-rsvp-draft";
 
 const EMPTY: RsvpInput = {
+  attending: "Yes",
   name: "",
   studyProgram: "",
   buddy: "",
   dietary: "",
   memory: "",
+  note: "",
 };
 
 export default function Rsvp() {
-  const { rsvpName, setRsvpName } = useExperience();
+  const { rsvpName, rsvpGoing, setRsvpName } = useExperience();
   const [ref, inView] = useInView<HTMLElement>(0.12);
   const [values, setValues] = useState<RsvpInput>(EMPTY);
   const [errors, setErrors] = useState<RsvpErrors>({});
@@ -40,7 +45,9 @@ export default function Rsvp() {
   const [sending, setSending] = useState(false);
   const [justSent, setJustSent] = useState(false);
   const [step, setStep] = useState(0);
-  const last = step === STEPS.length - 1;
+  const [going, setGoing] = useState<Going>(null);
+  const STEPS = going === "No" ? NO_STEPS : YES_STEPS;
+  const last = going !== null && step === STEPS.length - 1;
   const form = useRef<HTMLFormElement>(null);
   const restored = useRef(false);
 
@@ -48,9 +55,12 @@ export default function Rsvp() {
     try {
       const raw = localStorage.getItem(DRAFT_KEY);
       if (raw) {
-        const d = JSON.parse(raw) as { v?: Partial<RsvpInput>; step?: number };
+        const d = JSON.parse(raw) as { v?: Partial<RsvpInput>; step?: number; going?: Going };
         if (d.v) setValues({ ...EMPTY, ...d.v });
-        if (typeof d.step === "number") setStep(Math.min(Math.max(0, d.step), STEPS.length - 1));
+        const g = d.going === "Yes" || d.going === "No" ? d.going : null;
+        setGoing(g);
+        const max = (g === "No" ? NO_STEPS : YES_STEPS).length - 1;
+        if (g && typeof d.step === "number") setStep(Math.min(Math.max(0, d.step), max));
       }
     } catch {
       /* storage blocked or old data */
@@ -61,13 +71,24 @@ export default function Rsvp() {
   useEffect(() => {
     if (!restored.current) return;
     try {
-      const empty = Object.values(values).every((x) => !x.trim());
-      if (empty && step === 0) localStorage.removeItem(DRAFT_KEY);
-      else localStorage.setItem(DRAFT_KEY, JSON.stringify({ v: values, step }));
+      const { attending: _a, ...typed } = values;
+      void _a;
+      const empty = Object.values(typed).every((x) => !x.trim());
+      if (empty && step === 0 && !going) localStorage.removeItem(DRAFT_KEY);
+      else localStorage.setItem(DRAFT_KEY, JSON.stringify({ v: values, step, going }));
     } catch {
       /* storage blocked */
     }
-  }, [values, step]);
+  }, [values, step, going]);
+
+  const choose = (g: "Yes" | "No") => {
+    pop();
+    setGoing(g);
+    setStep(0);
+    setErrors({});
+    setFormError("");
+    requestAnimationFrame(() => document.getElementById("rsvp-name")?.focus());
+  };
 
   // Phones: once the keyboard is up, move the page one time so the question
   // and the Next button both sit above it. One move per field, no animation,
@@ -150,7 +171,7 @@ export default function Rsvp() {
 
   const next = () => {
     pop();
-    const errs = validateRsvp(cleanRsvp(values as unknown as Record<string, unknown>));
+    const errs = validateRsvp(cleanRsvp({ ...values, attending: going } as unknown as Record<string, unknown>));
     const mine = Object.fromEntries(STEPS[step].filter((k) => errs[k]).map((k) => [k, errs[k]])) as RsvpErrors;
     setErrors(mine);
     const first = Object.keys(mine)[0];
@@ -175,10 +196,11 @@ export default function Rsvp() {
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     // Enter in an early step moves on instead of sending half a form
+    if (!going) return;
     if (!last) return next();
     if (sending) return;
     pop();
-    const clean = cleanRsvp(values as unknown as Record<string, unknown>);
+    const clean = cleanRsvp({ ...values, attending: going } as unknown as Record<string, unknown>);
     const errs = validateRsvp(clean);
     setErrors(errs);
     setFormError("");
@@ -196,18 +218,28 @@ export default function Rsvp() {
             "website",
           ) as HTMLInputElement | null
         )?.value ?? "";
+      const no = going === "No";
+      const payload = {
+        ...clean,
+        buddy: (no ? "" : clean.buddy) || "-",
+        dietary: (no ? "" : clean.dietary) || "-",
+        memory: no ? "" : clean.memory,
+        note: clean.note || "-",
+        website,
+      };
       const res = await fetch("/api/rsvp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...clean, dietary: clean.dietary || "-", website }),
+        body: JSON.stringify(payload),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) {
         pop("confirm");
-        setRsvpName(clean.name);
+        setRsvpName(clean.name, going === "Yes");
         setJustSent(true);
         setValues(EMPTY);
         setStep(0);
+        setGoing(null);
         try {
           localStorage.removeItem(DRAFT_KEY);
         } catch {
@@ -244,7 +276,38 @@ export default function Rsvp() {
       aria-labelledby="rsvp-title"
     >
       <div className="scene-inner">
-        {rsvpName ? (
+        {rsvpName && !rsvpGoing ? (
+          <div className="dialog slide from-below" aria-live="polite">
+            <div className="dialog-head">
+              <span className="portrait" aria-hidden="true">
+                <Plumbob size={20} speed={90} bob={false} />
+              </span>
+              <div>
+                <h2 id="rsvp-title" className="dialog-title">
+                  Thanks for telling us, {firstName}
+                </h2>
+                <p className="dialog-text">
+                  {justSent ? "Your reply is in." : "You already replied on this phone."} We&apos;ll miss you
+                  there, and the memory wall stays open for you.
+                </p>
+              </div>
+            </div>
+            <div className="after-actions">
+              <button
+                className="chip is-solid press"
+                onClick={() => {
+                  pop();
+                  setJustSent(false);
+                  setRsvpName(null);
+                  setGoing("Yes");
+                  requestAnimationFrame(() => document.getElementById("rsvp-name")?.focus());
+                }}
+              >
+                I can come after all
+              </button>
+            </div>
+          </div>
+        ) : rsvpName ? (
           <div className="dialog slide from-below" aria-live="polite">
             <div className="dialog-head">
               <span className="portrait" aria-hidden="true">
@@ -329,12 +392,29 @@ export default function Rsvp() {
                   <SimsType k="rsvp" />
                 </h2>
                 <p className="dialog-text">
-                  Tell us who&apos;s coming so we can save you a seat and a
-                  plate.
+                  {going === "No"
+                    ? "No worries. Leave your name so we know, and a note for the batch if you like."
+                    : going === "Yes"
+                      ? "Tell us who's coming so we can save you a seat and a plate."
+                      : `Can you make it on ${site.event.dateLabel.replace(" 2026", "")}?`}
                 </p>
               </div>
             </div>
 
+            {going === null && (
+              <div className="attend-pick" role="group" aria-label="Can you come?">
+                <button type="button" className="attend press" onClick={() => choose("Yes")}>
+                  <b>Yes, I&apos;ll be there</b>
+                  <small>Three short steps</small>
+                </button>
+                <button type="button" className="attend is-no press" onClick={() => choose("No")}>
+                  <b>I can&apos;t make it</b>
+                  <small>Just your name</small>
+                </button>
+              </div>
+            )}
+
+            {going === "Yes" && (
             <ol className="steps" aria-label="Steps">
               {STEPS.map((_, i) => (
                 <li key={i} data-state={i < step ? "done" : i === step ? "now" : "next"} aria-current={i === step ? "step" : undefined}>
@@ -342,8 +422,9 @@ export default function Rsvp() {
                 </li>
               ))}
             </ol>
+            )}
 
-            <div className="form" data-step={step}>
+            <div className="form" data-step={step} hidden={going === null}>
               <div className="form-step" hidden={step !== 0}>
               <Field id="name" label={f.name} error={errors.name}>
                 <input
@@ -376,6 +457,18 @@ export default function Rsvp() {
                   }
                 />
               </Field>
+              {going === "No" && (
+                <Field id="note" label="A note for the batch (optional)" error={errors.note}>
+                  <input
+                    id="rsvp-note"
+                    enterKeyHint="send"
+                    className="input"
+                    placeholder="Good luck on your next chapter"
+                    value={values.note}
+                    onChange={update("note")}
+                  />
+                </Field>
+              )}
               </div>
               <div className="form-step" hidden={step !== 1}>
               <Field
@@ -452,15 +545,17 @@ export default function Rsvp() {
                 </p>
               )}
             </div>
-            <div className="dialog-actions">
-              {step > 0 ? (
+            <div className="dialog-actions" data-pick={going === null || undefined}>
+              {going !== null ? (
                 <button
                   type="button"
                   className="chip press"
                   onClick={() => {
                     pop();
                     setErrors({});
-                    setStep((n) => n - 1);
+                    setFormError("");
+                    if (step > 0) setStep((n) => n - 1);
+                    else setGoing(null);
                   }}
                 >
                   <SimsType k="back" />
@@ -468,7 +563,7 @@ export default function Rsvp() {
               ) : (
                 <p className="deadline">{site.rsvp.deadlineLabel}</p>
               )}
-              {!last ? (
+              {going === null ? null : !last ? (
                 <button className="send" type="button" onClick={next}>
                   <SimsType k="next" />
                   <span className="round is-go press" aria-hidden="true">
