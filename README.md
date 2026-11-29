@@ -21,7 +21,7 @@ If the sheet is unreachable, the RSVP is printed in the Vercel function logs (`[
 
 ## Music
 
-"It's the Sims" by Ilan Eshkeri, played through the official YouTube embed (`site.music.youtubeId`). It starts only when the guest presses Play. If a phone blocks it, the music button at the bottom right asks for one more tap.
+An original song made for this invitation with Suno, served from `public/audio/sys-song.m4a` (AAC, about 96 kbps) with `sys-song.mp3` as the fallback (`site.music.base`). Nothing downloads until the guest presses Play, and that tap starts it. It loops, stops when the tab or app is left, and comes back when the guest returns. If a phone blocks it, the music button at the bottom right asks for one more tap.
 
 ## Develop
 

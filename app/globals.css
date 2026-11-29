@@ -2423,15 +2423,6 @@ html[data-typing] .hud,
   max-width: 980px;
   margin: 0 auto;
 }
-.yt-holder {
-  position: fixed;
-  width: 1px;
-  height: 1px;
-  left: -10px;
-  bottom: -10px;
-  opacity: 0;
-  pointer-events: none;
-}
 
 @media (prefers-reduced-motion: reduce) {
   *,

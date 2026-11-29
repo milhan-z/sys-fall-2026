@@ -11,7 +11,7 @@ export default function Footer() {
       <p>
         {site.household}, Institut Teknologi Sepuluh Nopember.
         <br />
-        Music: &ldquo;{site.music.title}&rdquo; by {site.music.artist}, played from YouTube.
+        Music: &ldquo;{site.music.title}&rdquo;, {site.music.credit}.
         <br />
         A fan-made invitation. Not endorsed by or affiliated with EA or its licensors.
       </p>

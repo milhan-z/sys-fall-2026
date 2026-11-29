@@ -235,13 +235,12 @@ export const site = {
   },
 
   music: {
-    // "It's the Sims" by Ilan Eshkeri, from the composer's official YouTube topic channel.
-    youtubeId: "PRVmKCAiRGE",
-    title: "It's the Sims",
-    artist: "Ilan Eshkeri",
-    volume: 45,
-    // The loading screen plays "Take This", one of the base game's loading-screen
-    // tracks, from the same official channel. The theme takes over on Play.
+    // An original song made for this invitation with Suno, served from /public/audio.
+    // Drop sys-song.m4a (AAC, about 96 kbps) and sys-song.mp3 there.
+    base: "/audio/sys-song",
+    title: "See You Soon",
+    credit: "an original song made for this invitation with Suno",
+    volume: 0.45,
   },
 
   loadingLines: [

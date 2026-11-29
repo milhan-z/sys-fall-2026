@@ -39,7 +39,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={lexend.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: boot }} />
-        <link rel="preconnect" href="https://www.youtube.com" />
       </head>
       <body>{children}</body>
     </html>

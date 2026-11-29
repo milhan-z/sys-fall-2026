@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/art/:path*", headers: cacheArt },
       { source: "/ui/:path*", headers: cacheArt },
+      { source: "/audio/:path*", headers: cacheArt },
     ];
   },
 };

@@ -57,7 +57,7 @@ export default function Hud() {
           <div className="radio" data-state={blocked ? "blocked" : playing ? "playing" : "paused"}>
             <p className={toast ? "radio-card is-open" : "radio-card"} aria-live="polite">
               <small>{blocked ? "Music is off" : "Now playing"}</small>
-              <b>{blocked ? "Tap to play the Sims theme" : site.music.title}</b>
+              <b>{blocked ? "Tap to play the song" : site.music.title}</b>
             </p>
             <button
               className="radio-btn press"

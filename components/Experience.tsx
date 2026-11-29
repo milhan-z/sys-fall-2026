@@ -10,7 +10,7 @@ import SimsType from "./SimsType";
 // The loading screen plays the semester back, like the game's newer loading
 // screens: one flashback after another under the See You Soon title, tips in
 // a blue band. It starts by itself; the one tap is Play, which also starts
-// the Sims theme (browsers only allow sound that starts from a tap).
+// the song (browsers only allow sound that starts from a tap).
 const SHOTS = site.slides.filter((s) => s.bg && s.chars);
 const SHOT_MS = 1500;
 const LAP_MS = SHOTS.length * SHOT_MS; // every flashback shows once while loading
@@ -51,7 +51,6 @@ export default function Experience({ children }: { children: React.ReactNode }) 
   const [music, setMusic] = useState<MusicState>("idle");
   const [rsvpName, setRsvpNameState] = useState<string | null>(null);
   const [rsvpGoing, setRsvpGoing] = useState(true);
-  const ytHost = useRef<HTMLDivElement>(null);
   const boot = useRef<HTMLDivElement>(null);
   const lockup = useRef<HTMLDivElement>(null);
   const shots = useRef<HTMLDivElement>(null);
@@ -110,7 +109,7 @@ export default function Experience({ children }: { children: React.ReactNode }) 
 
   // Everything starts loading at once, while the flashbacks play.
   useEffect(() => {
-    if (ytHost.current) loadMusic(ytHost.current);
+    loadMusic();
     document.fonts?.ready.then(() => (ready.current.fonts = true));
     if (document.readyState === "complete") ready.current.page = true;
     else window.addEventListener("load", () => (ready.current.page = true), { once: true });
@@ -289,7 +288,6 @@ export default function Experience({ children }: { children: React.ReactNode }) 
         {children}
       </div>
 
-      <div ref={ytHost} className="yt-holder" aria-hidden="true" />
     </ExperienceCtx.Provider>
   );
 }
