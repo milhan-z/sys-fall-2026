@@ -3961,3 +3961,15 @@ html[data-snap="loose"] :is(.menu, .scene) {
 html {
   scroll-padding-bottom: calc(var(--hud-h) + 20px);
 }
+
+/* Narrow phones: the four menu tabs, with "RSVP sent" as the longest, must fit
+   inside 345px (a 360 phone that shows a scrollbar) without spilling. */
+@media (max-width: 380px) {
+  .tabs {
+    gap: 4px;
+  }
+  .tab {
+    padding-inline: 9px;
+    font-size: 0.82rem;
+  }
+}
