@@ -12,13 +12,29 @@ const lexend = Lexend({
   display: "swap",
 });
 
+// Link previews (WhatsApp, Instagram, Telegram, iMessage) read these tags from the
+// server-rendered head. The title carries no branding, which goes in site_name;
+// the picture is 1200x630 with everything important in its centre square,
+// because small previews crop it to a square.
 export const metadata: Metadata = {
+  metadataBase: new URL(site.meta.url),
   title: site.meta.title,
   description: site.meta.description,
+  alternates: { canonical: "/" },
   openGraph: {
-    title: site.meta.title,
-    description: site.meta.description,
+    title: site.meta.shareTitle,
+    description: site.meta.shareDescription,
+    url: "/",
+    siteName: site.household,
     type: "website",
+    locale: "en_US",
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: site.meta.shareAlt }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: site.meta.shareTitle,
+    description: site.meta.shareDescription,
+    images: ["/og.jpg"],
   },
 };
 

@@ -39,7 +39,12 @@ export interface AgendaItem {
 
 export const site = {
   meta: {
+    url: "https://sys-fall-2026.vercel.app",
     title: "See You Soon Fall 2026 | ITS Global Engagement",
+    // what a WhatsApp or Instagram preview shows: day, time and place first
+    shareTitle: "See You Soon Fall 2026",
+    shareDescription: "Sat 19 Dec, 12:30 WIB, Tower 2 ITS. One last afternoon before you fly home.",
+    shareAlt: "Five Sims-style students posing on a stage under the words See You Soon",
     description:
       "Sul sul! One last afternoon with ITS Global Engagement before the Fall 2026 students fly home. Saturday 19 December, Tower 2 ITS.",
   },
@@ -244,7 +249,7 @@ export const site = {
   },
 
   loadingLines: [
-    "Reticulating splines",
+    "Polishing the plumbob",
     "Wrapping presents for the gift exchange",
     "Teaching the band the last chorus",
     "Frying pisang goreng",

@@ -1,4 +1,5 @@
 import { site } from "@/data/site";
+import ShareButton from "./ShareButton";
 import SimsType from "./SimsType";
 
 export default function Footer() {
@@ -8,6 +9,7 @@ export default function Footer() {
         <SimsType k="foot" />
       </p>
       <p className="foot-sub">See you on {site.event.dateLabel.replace(" 2026", "")}.</p>
+      <ShareButton className="chip press foot-share" />
       <p>
         {site.household}, Institut Teknologi Sepuluh Nopember.
         <br />

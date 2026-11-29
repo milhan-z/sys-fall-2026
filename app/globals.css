@@ -3703,3 +3703,241 @@ html[data-snap="loose"] :is(.menu, .scene) {
 .dialog-actions[data-pick] {
   justify-content: start;
 }
+
+/* ── Round 4 ──────────────────────────────────────────────────────────────
+   Save the date opens inline in the Date cell, as a short list of actions the
+   way a Sim's interaction menu does: two choices, each a full-width pill. */
+.cell-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.cell-row > span {
+  min-width: 0;
+}
+.save-date {
+  display: contents;
+}
+.save-date-btn {
+  min-height: 44px;
+  padding: 0 14px 0 12px;
+  font-size: 0.86rem;
+  letter-spacing: -0.01em;
+  background: var(--panel-tint);
+  color: var(--label);
+}
+.save-date-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.save-date-btn[aria-expanded="true"] {
+  background: var(--label);
+  color: #fff;
+}
+.pie {
+  flex-basis: 100%;
+  display: grid;
+  gap: 6px;
+  font-size: 0.95rem;
+  letter-spacing: -0.01em;
+}
+.pie[hidden] {
+  display: none;
+}
+.pie.is-open {
+  animation: pie-in 220ms var(--ease-out) both;
+}
+@keyframes pie-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+.pie-item {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--pill);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+.pie-item:active {
+  background: var(--label);
+}
+.pie-hint {
+  margin: 2px 4px 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+.cell-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -10px -4px -10px 0;
+  padding: 0 4px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--label);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+}
+
+/* The mood badge follows the RSVP: grey until they answer, green for a yes,
+   blue for a no, the game's Happy and Sad colours, always with the word. */
+.mood[data-mood="sad"] {
+  --mood: #5b74d6;
+  --mood-deep: #2c44aa;
+}
+
+/* Venue: a drawn neighbourhood view stands in for Google's map, which loads
+   only when asked for. The lot is marked like a household on the world map. */
+.hood {
+  position: absolute;
+  inset: 2px;
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  border-radius: 4px;
+  background: #cfe8d2;
+}
+.hood-park {
+  fill: #a9d8a0;
+}
+.hood-river {
+  fill: none;
+  stroke: #79c2ea;
+  stroke-width: 26;
+  stroke-linecap: round;
+}
+.hood-road {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 14;
+}
+.hood-lane {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.hood-block {
+  fill: #e9eef5;
+  stroke: #fff;
+  stroke-width: 3;
+}
+.hood-lot {
+  fill: #fff;
+  stroke: var(--lime);
+  stroke-width: 4;
+}
+/* the lot is drawn at the plan's centre, so the pin and label line up with it on any shape */
+.hood-pin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -118%;
+  filter: drop-shadow(0 6px 6px rgba(10, 40, 20, 0.35));
+}
+.hood-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% 30px;
+  display: grid;
+  justify-items: center;
+  padding: 6px 14px 7px;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  line-height: 1.15;
+  white-space: nowrap;
+  box-shadow: 0 8px 16px -10px rgba(5, 30, 80, 0.7);
+}
+.hood-label b {
+  font-size: 0.95rem;
+}
+.hood-label small {
+  font-size: 0.74rem;
+  color: var(--ink-soft);
+}
+.lot-map-btn {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  translate: -50% 0;
+  background: var(--pill);
+  color: #fff;
+  box-shadow: 0 10px 20px -10px rgba(0, 0, 0, 0.8);
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.lot-map-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+/* Tap targets: every control a thumb reaches is at least 44 by 44. */
+.tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.speed {
+  width: 44px;
+  height: 44px;
+}
+.pager-btn {
+  width: 44px;
+  height: 44px;
+}
+
+/* On a touch screen a hover state sticks after the tap, so the grow-on-hover
+   effects belong to a mouse only. The squash on press stays everywhere. */
+@media (hover: none) {
+  .press:hover:not(:active),
+  .ribbon:hover:not(:active),
+  .slant:hover:not(:active) {
+    transform: none;
+  }
+  .tab:hover {
+    color: #fff;
+  }
+  .tab:hover::before {
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .tab:active::before {
+    background: var(--lime);
+  }
+  .album:hover:not(:focus-visible) {
+    rotate: var(--r);
+  }
+  .q-item:hover:not(:active) .q-bubble {
+    transform: none;
+  }
+}
+
+/* Memories: the album cards carry their own colour, so the floating shards
+   were noise. A tag shows only when there is something to count. */
+.gallery::before,
+.gallery::after {
+  display: none;
+}
+.boot-guest {
+  color: #fff;
+  font-weight: 700;
+}

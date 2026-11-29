@@ -2,8 +2,12 @@ import { site } from "@/data/site";
 
 const stamp = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 
-const TITLE = "See You Soon Fall 2026, ITS Global Engagement";
-const DETAILS = "Farewell party for the Fall 2026 international students.";
+// No commas in the title: a comma is a separator in calendar files, and strict
+// calendar apps cut the title at an unescaped one.
+const TITLE = "See You Soon Fall 2026 (ITS Global Engagement)";
+const DETAILS = `Farewell party for the Fall 2026 international students. Invitation and RSVP: ${site.meta.url}`;
+
+const esc = (t: string) => t.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
 
 export function googleCalendarUrl() {
   const e = site.event;
@@ -18,20 +22,24 @@ export function googleCalendarUrl() {
   return `https://calendar.google.com/calendar/render?${p}`;
 }
 
-export function downloadIcs() {
+/** The .ics text, served by app/calendar.ics as a real file (in-app browsers ignore generated downloads). */
+export function icsText(now = new Date()) {
   const e = site.event;
-  const ics = [
+  return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
     "PRODID:-//ITS Global Engagement//See You Soon//EN",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
     "BEGIN:VEVENT",
-    `UID:sys-fall-2026@its-global-engagement`,
-    `DTSTAMP:${stamp(new Date().toISOString())}`,
+    "UID:sys-fall-2026@its-global-engagement",
+    `DTSTAMP:${stamp(now.toISOString())}`,
     `DTSTART:${stamp(e.start)}`,
     `DTEND:${stamp(e.end)}`,
-    `SUMMARY:${TITLE}`,
-    `DESCRIPTION:${DETAILS}`,
-    `LOCATION:${e.place.replace(/,/g, "\\,")}\\, ${site.venue.neighborhood.replace(/,/g, "\\,")}`,
+    `SUMMARY:${esc(TITLE)}`,
+    `DESCRIPTION:${esc(DETAILS)}`,
+    `LOCATION:${esc(`${e.place}, ${site.venue.neighborhood}`)}`,
+    `URL:${site.meta.url}`,
     "BEGIN:VALARM",
     "TRIGGER:-P1D",
     "ACTION:DISPLAY",
@@ -39,15 +47,16 @@ export function downloadIcs() {
     "END:VALARM",
     "END:VEVENT",
     "END:VCALENDAR",
+    "",
   ].join("\r\n");
-  const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "see-you-soon-fall-2026.ics";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export const ICS_PATH = "/calendar.ics";
+
+/** Instagram, Facebook, LINE and similar in-app browsers, where calendar files don't open. */
+export function inAppBrowser() {
+  if (typeof navigator === "undefined") return false;
+  return /Instagram|FBAN|FBAV|FB_IAB|Line\/|MicroMessenger|TikTok|Twitter/i.test(navigator.userAgent);
 }
 
 /** Minutes since midnight in Jakarta time, plus the Jakarta date. */

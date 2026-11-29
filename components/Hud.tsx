@@ -39,17 +39,18 @@ export default function Hud() {
   }, [playing, blocked]);
 
   const happy = Boolean(rsvpName) && rsvpGoing;
+  const sad = Boolean(rsvpName) && !rsvpGoing;
 
   return (
     <div className={atMenu ? (blocked ? "hud is-menu" : "hud is-away") : "hud"} aria-label="Status">
       <div className="hud-inner">
-        <a className="mood press" href="#rsvp" data-mood={happy ? "happy" : "fine"}>
+        <a className="mood press" href="#rsvp" data-mood={happy ? "happy" : sad ? "sad" : "fine"}>
           <span className="mood-badge" aria-hidden="true">
             <Plumbob size={20} speed={90} bob={false} />
           </span>
           <span className="mood-panel">
-            <b>{happy ? "Happy" : "Fine"}</b>
-            <small>{happy ? "You're on the guest list" : rsvpName ? "Thanks for letting us know" : "RSVP and this turns green"}</small>
+            <b>{happy ? "Happy" : sad ? "Sad" : "Fine"}</b>
+            <small>{happy ? "You're on the guest list" : sad ? "We\u2019ll miss you" : "RSVP and this turns green"}</small>
           </span>
         </a>
 

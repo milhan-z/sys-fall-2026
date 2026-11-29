@@ -5,6 +5,7 @@ import { site } from "@/data/site";
 import { jakartaNow } from "@/lib/calendar";
 import Glyph from "./Glyph";
 import Plumbob from "./Plumbob";
+import SaveDate from "./SaveDate";
 import SimsType from "./SimsType";
 import { useInView } from "./useInView";
 
@@ -52,10 +53,13 @@ export default function EventProfile() {
         <dl className="cells">
           <div className="cell is-wide">
             <dt>Date</dt>
-            <dd className="cell-lead">{e.dateLabel}</dd>
+            <dd className="cell-lead cell-row">
+              <span>{e.dateLabel}</span>
+              <SaveDate />
+            </dd>
           </div>
           <div className="cell">
-            <dt>Time</dt>
+            <dt>Time (UTC+7)</dt>
             <dd>{e.timeLabel}</dd>
           </div>
           <div className="cell">
@@ -64,7 +68,12 @@ export default function EventProfile() {
           </div>
           <div className="cell is-wide">
             <dt>Place</dt>
-            <dd>{e.place}</dd>
+            <dd className="cell-row">
+              <span>{e.place}</span>
+              <a className="cell-link" href={site.venue.mapsUrl} target="_blank" rel="noopener noreferrer">
+                Directions
+              </a>
+            </dd>
           </div>
           <div className="cell is-wide cell-need">
             <dt>Social</dt>

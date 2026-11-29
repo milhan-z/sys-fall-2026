@@ -25,6 +25,8 @@ interface Ctx {
   /** false when the guest replied that they can't come */
   rsvpGoing: boolean;
   setRsvpName: (n: string | null, going?: boolean) => void;
+  /** a name from a personal link, ?to=Name */
+  guest: string | null;
   music: MusicState;
   toggleMusic: () => void;
 }
@@ -42,6 +44,20 @@ const RSVP_KEY = "sys-fall-2026-rsvp";
 const SEEN_KEY = "sys-fall-2026-seen";
 const GOING_KEY = "sys-fall-2026-rsvp-going";
 
+/**
+ * A personal link, ?to=Maria or ?to=Maria%20Lopez, greets the guest by name and
+ * fills in the RSVP. Letters, spaces, dots, hyphens and apostrophes only.
+ */
+function guestFromUrl() {
+  try {
+    const raw = new URLSearchParams(window.location.search).get("to") ?? "";
+    const name = raw.replace(/[^\p{L}\p{M} .'\u2019-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 40);
+    return name.length >= 2 ? name : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function Experience({ children }: { children: React.ReactNode }) {
   const [phase, setPhase] = useState<Phase>("loading");
   const [progress, setProgress] = useState(0);
@@ -51,6 +67,7 @@ export default function Experience({ children }: { children: React.ReactNode }) 
   const [music, setMusic] = useState<MusicState>("idle");
   const [rsvpName, setRsvpNameState] = useState<string | null>(null);
   const [rsvpGoing, setRsvpGoing] = useState(true);
+  const [guest, setGuest] = useState<string | null>(null);
   const boot = useRef<HTMLDivElement>(null);
   const lockup = useRef<HTMLDivElement>(null);
   const shots = useRef<HTMLDivElement>(null);
@@ -68,6 +85,7 @@ export default function Experience({ children }: { children: React.ReactNode }) 
     } catch {
       /* storage blocked */
     }
+    setGuest(guestFromUrl());
   }, []);
 
   const setRsvpName = useCallback((n: string | null, going = true) => {
@@ -208,7 +226,7 @@ export default function Experience({ children }: { children: React.ReactNode }) 
   const sl = SHOTS[shot];
 
   return (
-    <ExperienceCtx.Provider value={{ entered: !booting, rsvpName, rsvpGoing, setRsvpName, music, toggleMusic }}>
+    <ExperienceCtx.Provider value={{ entered: !booting, rsvpName, rsvpGoing, setRsvpName, guest, music, toggleMusic }}>
       <noscript>
         <style>{`.boot{display:none!important}html.booting,html.booting body{overflow:auto!important}`}</style>
       </noscript>
@@ -273,7 +291,10 @@ export default function Experience({ children }: { children: React.ReactNode }) 
                 <button ref={playBtn} className="boot-play slant" onClick={enter}>
                   <SimsType k="play" />
                 </button>
-                <p className="boot-hint">Turn your sound on for the song</p>
+                <p className="boot-hint">
+                  {guest ? <b className="boot-guest">Sul sul, {guest.split(" ")[0]}! </b> : null}
+                  Turn your sound on for the song
+                </p>
               </div>
             )}
             <span className="boot-bob" aria-hidden="true">

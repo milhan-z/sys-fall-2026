@@ -113,15 +113,24 @@ export default function Memories() {
         <h2 id="memories-title" className="scene-head">
           <SimsType k="memories" />
         </h2>
-        <p className="gallery-lede">One album for every event this semester. Tap one to look inside.</p>
+        <p className="gallery-lede">
+          {albums.some((a) => a.photos.some((p) => p.src))
+            ? "One album for every event this semester. Tap one to look inside."
+            : "One album for every event this semester. The photos go up before the party."}
+        </p>
 
         {/* The albums, as the main menu's event cards */}
-        <div className="albums" ref={track} onScroll={onScroll}>
-          {albums.map((a) => {
+        <div className="albums" ref={track} onScroll={onScroll} role="group" aria-roledescription="carousel" aria-label="Albums">
+          {albums.map((a, i) => {
             const c = coverFor(a.id);
             const filled = a.photos.filter((p) => p.src).length;
             return (
-              <button key={a.id} className="album" onClick={() => show(a)}>
+              <button
+                key={a.id}
+                className="album"
+                onClick={() => show(a)}
+                aria-label={`${a.title} album, ${i + 1} of ${albums.length}${filled ? `, ${filled} photos` : ""}`}
+              >
                 <span className="album-cover" aria-hidden="true">
                   {c.bg && (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -133,10 +142,11 @@ export default function Memories() {
                   )}
                 </span>
                 <span className="album-body">
-                  <span className="album-tags">
-                    <span className="tag">Flashback</span>
-                    <span className="tag">{filled ? `${filled} photos` : "Photos soon"}</span>
-                  </span>
+                  {filled > 0 && (
+                    <span className="album-tags">
+                      <span className="tag">{filled} photos</span>
+                    </span>
+                  )}
                   <SimsType k={a.id as UiTypeKey} className="album-title" />
                 </span>
               </button>
@@ -148,9 +158,12 @@ export default function Memories() {
           <button className="pager-btn press" aria-label="Previous album" onClick={() => step(-1)} disabled={page <= 0}>
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.7 5.3 16.1 6.7 10.8 12l5.3 5.3-1.4 1.4L8 12z" /></svg>
           </button>
-          <span className="pager-pill" aria-hidden="true">
+          <span className="pager-pill" aria-live="polite">
+            <span className="sr-only">
+              Album {page + 1} of {albums.length}
+            </span>
             {albums.map((a, i) => (
-              <i key={a.id} data-on={i === page} />
+              <i key={a.id} data-on={i === page} aria-hidden="true" />
             ))}
           </span>
           <button className="pager-btn press" aria-label="Next album" onClick={() => step(1)} disabled={page >= albums.length - 1}>

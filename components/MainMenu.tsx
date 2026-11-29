@@ -46,7 +46,7 @@ function Particles({ kind }: { kind: "confetti" | "glow" | "dust" | "sparkle" })
  * lettering, and the way in. The flashbacks play on the loading screen before it.
  */
 export default function MainMenu() {
-  const { rsvpName, entered } = useExperience();
+  const { rsvpName, rsvpGoing, guest, entered } = useExperience();
   const e = site.event;
   const s = site.slides[0];
   const root = useRef<HTMLElement>(null);
@@ -161,7 +161,16 @@ export default function MainMenu() {
       <div className="menu-gap" />
 
       <div ref={foot} className="menu-foot">
-        <p className="tip-text">{s.tip}</p>
+        {/* A returning guest sees where they stand; a personal link is greeted by name. */}
+        <p className="tip-text">
+          {rsvpName
+            ? rsvpGoing
+              ? `You're on the guest list, ${rsvpName.split(" ")[0]}. See you there.`
+              : `Thanks for letting us know, ${rsvpName.split(" ")[0]}. You can still change your answer.`
+            : guest
+              ? `Sul sul, ${guest.split(" ")[0]}! You're invited to our farewell party for the Fall 2026 international students.`
+              : s.tip}
+        </p>
         <a className="ribbon" href="#details" onClick={() => pop("confirm")}>
           <span className="ribbon-label">{rsvpName ? "See the details" : "Open invitation"}</span>
           <small>

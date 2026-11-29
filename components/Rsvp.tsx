@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { site } from "@/data/site";
-import { downloadIcs, googleCalendarUrl } from "@/lib/calendar";
+import { googleCalendarUrl, ICS_PATH } from "@/lib/calendar";
 import {
   cleanRsvp,
   validateRsvp,
@@ -13,6 +13,7 @@ import { pop } from "@/lib/sound";
 import { useExperience } from "./Experience";
 import Glyph from "./Glyph";
 import Plumbob from "./Plumbob";
+import ShareButton from "./ShareButton";
 import SimsType from "./SimsType";
 import { useInView } from "./useInView";
 
@@ -37,7 +38,7 @@ const EMPTY: RsvpInput = {
 };
 
 export default function Rsvp() {
-  const { rsvpName, rsvpGoing, setRsvpName } = useExperience();
+  const { rsvpName, rsvpGoing, setRsvpName, guest } = useExperience();
   const [ref, inView] = useInView<HTMLElement>(0.12);
   const [values, setValues] = useState<RsvpInput>(EMPTY);
   const [errors, setErrors] = useState<RsvpErrors>({});
@@ -67,6 +68,11 @@ export default function Rsvp() {
     }
     restored.current = true;
   }, []);
+
+  // A personal link fills in the name, unless the guest already typed one.
+  useEffect(() => {
+    if (guest) setValues((v) => (v.name.trim() ? v : { ...v, name: guest }));
+  }, [guest]);
 
   useEffect(() => {
     if (!restored.current) return;
@@ -354,15 +360,10 @@ export default function Rsvp() {
               >
                 Google Calendar
               </a>
-              <button
-                className="chip press"
-                onClick={() => {
-                  pop();
-                  downloadIcs();
-                }}
-              >
-                Apple Calendar
-              </button>
+              <a className="chip press" href={ICS_PATH} download="see-you-soon-fall-2026.ics" onClick={() => pop()}>
+                Apple or Outlook
+              </a>
+              <ShareButton />
               <button
                 className="chip press"
                 onClick={() => {
