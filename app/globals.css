@@ -3939,6 +3939,12 @@ html {
 @media (min-width: 860px) {
   .cas-grid {
     width: min(100%, 560px);
+    grid-template-columns: 1fr;
+  }
+  /* The lot card ends level with the map instead of stretching to its height
+     with empty space under the button. */
+  .build-grid {
+    align-items: end;
   }
 }
 
