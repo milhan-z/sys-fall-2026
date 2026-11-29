@@ -1634,16 +1634,7 @@ html.booting .menu .enter {
   color: var(--ink);
   background: linear-gradient(180deg, #6fb855 0%, #5aa64c 40%, #4d9744 100%);
 }
-/* The lot, seen from the Live Mode camera, with the clock over it */
-.lot-view {
-  position: relative;
-  margin: 0 calc(var(--gutter) * -1) -64px;
-  min-height: 520px;
-  display: grid;
-  align-items: end;
-  overflow: hidden;
-  background: #9fd4f5;
-}
+
 .lot-img {
   position: absolute;
   inset: 0;
@@ -1652,115 +1643,10 @@ html.booting .menu .enter {
   object-fit: cover;
   object-position: 52% 38%;
 }
-.lot-view::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(8, 22, 60, 0.42) 0%, rgba(8, 22, 60, 0) 26%, rgba(8, 22, 60, 0) 52%, rgba(10, 30, 50, 0.7) 100%);
-}
-.lot-overlay {
-  position: relative;
-  z-index: 1;
-  padding: 0 var(--gutter) 92px;
-  display: grid;
-  justify-items: start;
-  gap: 10px;
-  color: #fff;
-}
-.lot-overlay .scene-mode {
-  margin: 0;
-}
-.lot-overlay .scene-title {
-  margin: 0;
-  color: #fff;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
-}
-.lot-now {
-  margin: 0;
-  font-size: 0.9rem;
-  color: rgba(255, 255, 255, 0.92);
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
-}
-.lot-now b {
-  font-weight: 700;
-}
-@media (min-width: 860px) {
-  .lot-view {
-    min-height: 620px;
-  }
-}
+
 .live > .scene-inner {
   position: relative;
   z-index: 2;
-}
-.needs-panel {
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.97);
-  box-shadow: 0 24px 48px -26px rgba(5, 30, 80, 0.8);
-  overflow: hidden;
-}
-.needs-panel-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--rule);
-  background: var(--panel-tint);
-}
-.needs-panel-head h3 {
-  margin: 0;
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--label);
-}
-.needs-panel-head p {
-  margin: 0;
-  font-size: 0.76rem;
-  color: var(--ink-soft);
-}
-/* The dark time-control pill, bottom left in the game */
-.clock {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 5px;
-  border-radius: 999px;
-  background: var(--pill);
-  color: #fff;
-  box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.7);
-}
-.clock-time {
-  display: grid;
-  padding: 0 12px 0 10px;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.1;
-}
-.clock-time b {
-  font-size: 1.05rem;
-  font-weight: 700;
-}
-.clock-time small {
-  font-size: 0.66rem;
-  color: rgba(255, 255, 255, 0.7);
-}
-.speed {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: rgba(255, 255, 255, 0.82);
-  cursor: pointer;
-}
-.speed svg {
-  height: 14px;
-}
-.speed[aria-pressed="true"] {
-  background: var(--lime);
-  color: var(--lime-ink);
 }
 
 /* ── 4. Venue, as Build Mode ───────────────────────────────────────────── */
@@ -2748,8 +2634,7 @@ html {
   margin-top: 6px;
 }
 
-/* Live Mode: the lot fills the screen, what's on now sits over it, and the
-   whole rundown is the action queue along the bottom. */
+/* Live Mode: the lot fills the screen behind the rundown card. */
 .live {
   justify-content: space-between;
   gap: 16px;
@@ -2777,8 +2662,6 @@ html {
   width: min(100%, 720px);
   margin: 0 auto;
   display: grid;
-  /* minmax(0, 1fr): the action queue is a long nowrap row, and an auto
-     column would grow to its full length and push the cards off screen */
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
@@ -2879,7 +2762,7 @@ html {
 /* ── Quieter pass ─────────────────────────────────────────────────────────
    No mode pills above headings, no entrance animation on every block, no
    glow washes or grid paper behind the sections. The Sims UI pieces that
-   carry real information (needs bar, traits, clock speeds) stay. */
+   carry real information stay. */
 .slide,
 .slide.from-right,
 .slide.from-below {
@@ -3378,206 +3261,9 @@ html {
   margin-inline: auto;
 }
 
-/* Rundown, Live Mode: no panels. What's on now is the Sim's current action,
-   a round bubble that fills as it runs; the rest of the afternoon is the
-   action queue, bubbles strung along one line over the lot. */
-.now {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 14px;
-  text-shadow: 0 1px 10px rgba(0, 8, 30, 0.6);
-}
-.now-bubble {
-  display: grid;
-  place-items: center;
-  width: 68px;
-  height: 68px;
-  padding: 4px;
-  border-radius: 50%;
-  background: conic-gradient(#fff calc(var(--fill) * 1turn), rgba(255, 255, 255, 0.22) 0);
-  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.7);
-}
-.now-bubble b {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 28%, color-mix(in srgb, var(--c) 50%, #fff), var(--c) 70%);
-  color: var(--on, #fff);
-  font-size: 0.86rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  text-shadow: none;
-}
-.now-text {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-  line-height: 1.2;
-}
-.now-text small {
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: var(--lime);
-}
-.now-text b {
-  font-size: clamp(1.25rem, 5.4vw, 1.6rem);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-.now-text time {
-  font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.78);
-  font-variant-numeric: tabular-nums;
-}
-.now-text p {
-  margin: 4px 0 0;
-  font-size: 0.86rem;
-  line-height: 1.4;
-  color: rgba(255, 255, 255, 0.9);
-}
-
-.queue {
-  margin-top: 6px;
-}
-.queue-head {
-  margin: 0 0 8px;
-  font-size: 0.74rem;
-  color: rgba(255, 255, 255, 0.72);
-}
-.q {
-  --dot: 44px;
-  display: flex;
-  margin: 0 calc(-1 * var(--gutter));
-  padding: 2px var(--gutter) 4px;
-  list-style: none;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scroll-padding: 0 var(--gutter);
-  scrollbar-width: none;
-}
-.q::-webkit-scrollbar {
-  display: none;
-}
 /* the row runs off both edges softly, so a half bubble reads as "swipe" */
-.q {
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent);
-}
-.q li {
-  position: relative;
-  flex: none;
-  width: 88px;
-  scroll-snap-align: start;
-}
+
 /* the line the bubbles hang on: lime where the afternoon has gone by */
-.q li::before {
-  content: "";
-  position: absolute;
-  top: calc(var(--dot) / 2 + 2px);
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--lime) calc(var(--fill) * 100%), rgba(255, 255, 255, 0.28) 0);
-}
-.q li:first-child::before {
-  left: 50%;
-}
-.q li:last-child::before {
-  right: 50%;
-}
-.q-item {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  width: 100%;
-  padding: 2px 4px 4px;
-  border: 0;
-  background: none;
-  color: #fff;
-  font: inherit;
-  cursor: pointer;
-}
-.q-bubble {
-  display: grid;
-  place-items: center;
-  width: var(--dot);
-  height: var(--dot);
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 28%, color-mix(in srgb, var(--c) 50%, #fff), var(--c) 70%);
-  color: var(--on, #fff);
-  box-shadow:
-    0 0 0 2.5px rgba(255, 255, 255, 0.9),
-    0 6px 12px -6px rgba(0, 0, 0, 0.7);
-  font-size: 0.68rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  transition: transform 220ms var(--ease-pop), filter 220ms;
-}
-.q-title {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  min-height: 2.4em;
-  font-size: 0.76rem;
-  font-weight: 600;
-  line-height: 1.2;
-  text-align: center;
-  text-shadow: 0 1px 8px rgba(0, 8, 30, 0.7);
-}
-.q li[data-state="done"] .q-bubble {
-  filter: saturate(0.35) brightness(0.8);
-}
-.q li[data-state="done"] .q-title {
-  color: rgba(255, 255, 255, 0.6);
-}
-.q li[data-state="now"] .q-bubble {
-  transform: scale(1.14);
-  box-shadow:
-    0 0 0 3px var(--lime),
-    0 8px 16px -6px rgba(0, 0, 0, 0.75);
-}
-.q-item:hover .q-bubble {
-  transform: scale(1.08);
-}
-.q li[data-state="now"] .q-item:hover .q-bubble {
-  transform: scale(1.18);
-}
-.q-item:active .q-bubble {
-  transform: scale(0.94);
-}
-.q-item:focus-visible {
-  outline: none;
-}
-.q-item:focus-visible .q-bubble {
-  box-shadow:
-    0 0 0 3px #fff,
-    0 0 0 6px var(--gold);
-}
-.now-bubble,
-.q li::before {
-  transition: background 120ms linear;
-}
-@media (min-width: 760px) {
-  .q {
-    margin: 0;
-    padding-inline: 0;
-  }
-  .q li {
-    flex: 1 1 0;
-    width: auto;
-    min-width: 84px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .q-bubble {
-    transition: none;
-  }
-}
 
 /* While the keyboard is up, the page scrolls freely so the question and the
    Next button can sit above it; snapping comes back once typing stops. */
@@ -3619,15 +3305,6 @@ html[data-snap="loose"]:not([data-typing]) {
 }
 html[data-snap="loose"] :is(.menu, .scene) {
   scroll-snap-stop: normal;
-}
-
-/* Rundown queue on a wide screen: room for the edge fade, so the first
-   bubble isn't clipped by it. */
-@media (min-width: 760px) {
-  .q {
-    margin-inline: -24px;
-    padding-inline: 24px;
-  }
 }
 
 /* RSVP: the first question, can you come. Two rows like the game's dialog
@@ -3837,10 +3514,7 @@ html[data-snap="loose"] :is(.menu, .scene) {
   align-items: center;
   min-height: 44px;
 }
-.speed {
-  width: 44px;
-  height: 44px;
-}
+
 .pager-btn {
   width: 44px;
   height: 44px;
@@ -3866,9 +3540,7 @@ html[data-snap="loose"] :is(.menu, .scene) {
   .album:hover:not(:focus-visible) {
     rotate: var(--r);
   }
-  .q-item:hover:not(:active) .q-bubble {
-    transform: none;
-  }
+  
 }
 
 /* Memories: the album cards carry their own colour, so the floating shards
@@ -3982,4 +3654,157 @@ html {
   line-height: 1.5;
   color: rgba(255, 255, 255, 0.62);
   text-wrap: balance;
+}
+
+/* Rundown, round 6: the whole afternoon on one card, read top to bottom.
+   Times sit in their own column so the eye runs down them; the three parts of
+   the afternoon get a small heading each. Nothing moves on its own: before the
+   day no row is marked, on the day the row that's on now sits in a green box
+   (the game's colour for today) and finished rows get a tick. */
+.live {
+  justify-content: flex-start;
+  gap: clamp(12px, 2svh, 18px);
+}
+.live::before {
+  background: linear-gradient(180deg, rgba(8, 22, 60, 0.55) 0%, rgba(8, 22, 60, 0.1) 22%, rgba(8, 18, 44, 0.35) 60%, rgba(6, 14, 38, 0.6) 100%);
+}
+.plan {
+  width: min(100%, 560px);
+  margin: 0 auto;
+  border-radius: 10px;
+  background: var(--cell);
+  color: var(--ink);
+  box-shadow: var(--panel-drop);
+  overflow: hidden;
+}
+.plan-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 12px 16px;
+  background: var(--panel-tint);
+  border-bottom: 1px solid var(--cell-line);
+}
+.plan-head p {
+  display: grid;
+  margin: 0;
+  line-height: 1.25;
+}
+.plan-head b {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.plan-head p span {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.plan-status {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--cell-line);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.plan-status.is-live {
+  border-color: var(--lime-deep);
+  background: var(--lime);
+  color: var(--lime-ink);
+}
+.plan-bar {
+  flex-basis: 100%;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--cell-line);
+  overflow: hidden;
+}
+.plan-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--lime-deep);
+}
+.plan-part + .plan-part {
+  border-top: 1px solid var(--cell-line);
+}
+.plan-part h3 {
+  margin: 0;
+  padding: clamp(8px, 1.3svh, 12px) 16px 2px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--label);
+}
+.plan-part ol {
+  margin: 0;
+  padding: 0 8px clamp(4px, 0.8svh, 8px);
+  list-style: none;
+}
+.plan-part li {
+  display: grid;
+  grid-template-columns: 3.4em minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+  padding: clamp(5px, 0.95svh, 9px) 8px;
+  border-radius: 8px;
+}
+.plan-part time {
+  padding-top: 1px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.plan-what {
+  display: grid;
+  gap: 1px;
+  line-height: 1.3;
+}
+.plan-what b {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.plan-what small {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+.plan-part li[data-state="now"] {
+  background: color-mix(in srgb, var(--lime) 28%, #fff);
+  box-shadow: inset 0 0 0 1.5px var(--lime-deep);
+}
+.plan-part li[data-state="now"] time {
+  color: var(--lime-ink);
+}
+.plan-tag {
+  align-self: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--lime-deep);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.plan-part li[data-state="done"] .plan-what b,
+.plan-part li[data-state="done"] time {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+.plan-tick {
+  align-self: center;
+  width: 20px;
+  height: 20px;
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--need-green);
+  color: #fff;
+}
+.plan-foot {
+  margin: 0;
+  padding: 10px 16px 12px;
+  border-top: 1px solid var(--cell-line);
+  font-size: 0.78rem;
+  color: var(--ink-soft);
 }

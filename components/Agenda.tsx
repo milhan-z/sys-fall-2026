@@ -1,106 +1,59 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { EMOTION_COLOR, inkOn, site } from "@/data/site";
+import { useEffect, useState } from "react";
+import { site, type AgendaItem } from "@/data/site";
 import { jakartaNow, toMinutes } from "@/lib/calendar";
-import Glyph from "./Glyph";
 import SimsType from "./SimsType";
 import { useInView } from "./useInView";
-import { pop } from "@/lib/sound";
 
 const FIRST = toMinutes(site.agenda[0].start);
 const LAST = toMinutes(site.agenda[site.agenda.length - 1].end);
-// game speeds: minutes of party per real second
-const SPEEDS = [0, 8, 20, 60] as const;
+const DAY = site.event.start.slice(0, 10);
 
-const fmt = (m: number) => {
-  const h = Math.floor(m / 60);
-  const mm = Math.floor(m % 60);
-  return `${String(h).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
-};
+type Phase = "before" | "day" | "after";
+
+/** Where the afternoon stands. Before the day nothing is marked; on the day the
+ *  list follows the real clock in Jakarta; afterwards everything is done.
+ *  `?at=14:05` previews the day at that time, so the committee can check it. */
+function readClock(): { phase: Phase; minutes: number } {
+  const at = new URLSearchParams(window.location.search).get("at");
+  if (at && /^\d{1,2}:\d{2}$/.test(at)) return { phase: "day", minutes: toMinutes(at) };
+  const { date, minutes } = jakartaNow();
+  if (date < DAY) return { phase: "before", minutes };
+  if (date > DAY) return { phase: "after", minutes };
+  return { phase: "day", minutes };
+}
+
+function stateOf(a: AgendaItem, phase: Phase, now: number) {
+  if (phase === "before") return "next";
+  if (phase === "after") return "done";
+  const s = toMinutes(a.start);
+  const e = toMinutes(a.end);
+  if (now >= e) return "done";
+  if (now >= s) return "now";
+  return "next";
+}
+
+const PARTS = ["Arriving", "The programme", "Wrapping up"] as const;
 
 export default function Agenda() {
   const [ref, inView] = useInView<HTMLElement>(0.25);
-  const [clock, setClock] = useState(FIRST);
-  const [speed, setSpeed] = useState(0);
-  const [live, setLive] = useState(false); // true on the event day: the clock follows real time
-  const started = useRef(false);
+  const [clock, setClock] = useState<{ phase: Phase; minutes: number } | null>(null);
 
-  // On the day itself, the clock is the real one.
   useEffect(() => {
-    const eventDate = site.event.start.slice(0, 10);
-    const tick = () => {
-      const { date, minutes } = jakartaNow();
-      const today = date === eventDate && minutes >= FIRST - 60 && minutes <= LAST + 60;
-      setLive(today);
-      if (today) setClock(Math.min(Math.max(minutes, FIRST), LAST));
-    };
+    const tick = () => setClock(readClock());
     tick();
     const id = window.setInterval(tick, 30_000);
     return () => window.clearInterval(id);
   }, []);
 
-  // First time the lot comes into view, run the afternoon once at normal speed.
-  useEffect(() => {
-    if (!inView || started.current || live) return;
-    started.current = true;
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) setSpeed(1);
-  }, [inView, live]);
+  const phase = clock?.phase ?? "before";
+  const now = clock?.minutes ?? 0;
+  const running = phase === "day" && now >= FIRST && now < LAST;
+  const over = phase === "after" || (phase === "day" && now >= LAST);
+  const share = Math.min(1, Math.max(0, (now - FIRST) / (LAST - FIRST)));
 
-  useEffect(() => {
-    if (!speed || live) return;
-    let last = performance.now();
-    let raf = 0;
-    const step = (t: number) => {
-      const dt = (t - last) / 1000;
-      last = t;
-      setClock((c) => {
-        const next = c + dt * SPEEDS[speed];
-        if (next >= LAST) {
-          setSpeed(0);
-          return LAST;
-        }
-        return next;
-      });
-      raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [speed, live]);
-
-  const choose = useCallback(
-    (s: number) => {
-      pop();
-      if (s > 0 && clock >= LAST) setClock(FIRST);
-      setSpeed(s);
-    },
-    [clock]
-  );
-
-  const jump = (start: string) => {
-    if (live) return;
-    pop();
-    setClock(toMinutes(start));
-    setSpeed(0);
-  };
-
-  const nowIdx = site.agenda.findIndex((a) => clock >= toMinutes(a.start) && clock < toMinutes(a.end));
-  const current = site.agenda[nowIdx] ?? (clock >= LAST ? site.agenda[site.agenda.length - 1] : site.agenda[0]);
-
-  const doneAll = clock >= LAST;
-  const cs = toMinutes(current.start);
-  const ce = toMinutes(current.end);
-  const cf = doneAll ? 1 : Math.min(1, Math.max(0, (clock - cs) / (ce - cs)));
-  const cc = EMOTION_COLOR[current.emotion];
-
-  // Keep the session that's on now in view in the queue.
-  const queue = useRef<HTMLOListElement>(null);
-  useEffect(() => {
-    const q = queue.current;
-    const el = q?.querySelector<HTMLElement>('li[data-state="now"]');
-    if (!q || !el) return;
-    q.scrollTo({ left: el.offsetLeft - (q.clientWidth - el.offsetWidth) / 2, behavior: "smooth" });
-  }, [nowIdx]);
+  const status = over ? "That's a wrap" : running ? "Happening now" : phase === "day" ? "Today" : null;
 
   return (
     <section ref={ref} id="rundown" className="scene live" data-in={inView} aria-labelledby="rundown-title">
@@ -112,85 +65,57 @@ export default function Agenda() {
         <h2 id="rundown-title" className="scene-head">
           <SimsType k="rundown" />
         </h2>
-        <div className="clock" role="group" aria-label="Party clock">
-          <span className="clock-time">
-            <b>{fmt(clock)}</b>
-            <small>{live ? "Live, WIB" : "Sat 19 Dec, WIB"}</small>
-          </span>
-          {!live &&
-            ([0, 1, 2, 3] as const).map((s) => (
-              <button
-                key={s}
-                className="speed press"
-                aria-pressed={speed === s}
-                aria-label={s === 0 ? "Pause" : `Play at speed ${s}`}
-                onClick={() => choose(s)}
-              >
-                {s === 0 ? (
-                  <Glyph name="pause" />
-                ) : (
-                  <svg viewBox={`0 0 ${8 * s + 4} 14`} fill="currentColor" aria-hidden="true" style={{ width: 8 * s + 4 }}>
-                    {Array.from({ length: s }, (_, k) => (
-                      <path key={k} d={`M${k * 8} 1 L${k * 8 + 10} 7 L${k * 8} 13Z`} />
-                    ))}
-                  </svg>
-                )}
-              </button>
-            ))}
-        </div>
       </div>
 
-      <div className="live-bottom">
-        {/* What's on now, the way the game shows a Sim's current action:
-            a round bubble that fills as it goes, the name beside it */}
-        <div
-          className="now"
-          style={{ "--c": cc, "--on": inkOn(cc), "--fill": cf } as React.CSSProperties}
-          aria-live="polite"
-        >
-          <span className="now-bubble" aria-hidden="true">
-            <b>{current.start}</b>
-          </span>
-          <div className="now-text">
-            <small>{doneAll ? "That's a wrap. Dag dag!" : "Now"}</small>
-            <b>{current.title}</b>
-            <time>
-              {current.start} to {current.end}
-            </time>
-            {current.note && <p>{current.note}</p>}
-          </div>
+      {/* The whole afternoon on one card, the way the game lists an event's
+          goals: what's done gets a tick, what's on now sits in a green box. */}
+      <div className="plan">
+        <div className="plan-head">
+          <p>
+            <b>{site.event.dateLabel.replace(/ \d{4}$/, "")}</b>
+            <span>
+              {site.agenda[0].start} to {site.agenda[site.agenda.length - 1].end} WIB
+            </span>
+          </p>
+          {status && <span className={`plan-status${running ? " is-live" : ""}`}>{status}</span>}
+          {running && (
+            <span className="plan-bar" role="progressbar" aria-label="How far into the afternoon" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(share * 100)}>
+              <span style={{ width: `${share * 100}%` }} />
+            </span>
+          )}
         </div>
 
-        {/* The whole afternoon as the action queue: a row of bubbles on one
-            line that fills up as the party goes. Swipe along, tap to jump. */}
-        <div className="queue">
-          <p className="queue-head">{live ? "Following the real clock" : "Tap a session to jump there"}</p>
-          <ol className="q" ref={queue}>
-            {site.agenda.map((a, i) => {
-              const s = toMinutes(a.start);
-              const e = toMinutes(a.end);
-              const f = Math.min(1, Math.max(0, (clock - s) / (e - s)));
-              const state = i === nowIdx ? "now" : clock >= e ? "done" : "next";
-              const c = EMOTION_COLOR[a.emotion];
-              return (
-                <li
-                  key={a.start}
-                  data-state={state}
-                  style={{ "--c": c, "--on": inkOn(c), "--fill": state === "done" ? 1 : state === "now" ? f : 0 } as React.CSSProperties}
-                >
-                  <button type="button" className="q-item" onClick={() => jump(a.start)} aria-current={state === "now" ? "step" : undefined} aria-label={`${a.start}, ${a.title}`}>
-                    <span className="q-bubble" aria-hidden="true">
-                      {a.start}
-                    </span>
-                    <span className="q-title">
-                      {a.short ?? a.title}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
+        {PARTS.map((part) => (
+          <div className="plan-part" key={part}>
+            <h3>{part}</h3>
+            <ol>
+              {site.agenda
+                .filter((a) => a.part === part)
+                .map((a) => {
+                  const st = stateOf(a, phase, now);
+                  return (
+                    <li key={a.start} data-state={st} aria-current={st === "now" ? "time" : undefined}>
+                      <time>{a.start}</time>
+                      <span className="plan-what">
+                        <b>{a.title}</b>
+                        {a.note && <small>{a.note}</small>}
+                      </span>
+                      {st === "now" && <span className="plan-tag">Now</span>}
+                      {st === "done" && (
+                        <svg className="plan-tick" viewBox="0 0 16 16" role="img" aria-label="Done">
+                          <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      )}
+                    </li>
+                  );
+                })}
+            </ol>
+          </div>
+        ))}
+
+        <p className="plan-foot">
+          {over ? "Thank you for coming." : phase === "day" ? "Following the real clock in Surabaya." : "On the day, this list follows the real clock."}
+        </p>
       </div>
     </section>
   );

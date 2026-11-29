@@ -36,6 +36,8 @@ export interface AgendaItem {
   /** a shorter name for the small session buttons, when the title runs long */
   short?: string;
   note?: string;
+  /** which part of the afternoon it belongs to, for the headings in the rundown */
+  part: "Arriving" | "The programme" | "Wrapping up";
   emotion: Emotion;
 }
 
@@ -184,17 +186,17 @@ export const site = {
   },
 
   agenda: [
-    { start: "12:30", end: "13:00", title: "Registration", note: "Grab your name tag on the 11th floor", emotion: "confident" },
-    { start: "13:00", end: "13:15", title: "Band performance", emotion: "energized" },
-    { start: "13:15", end: "13:25", title: "Opening", emotion: "happy" },
-    { start: "13:25", end: "13:35", title: "Welcome from Pak Unggul", short: "Welcome speech", emotion: "inspired" },
-    { start: "13:35", end: "13:50", title: "Testimonies", note: "A spin wheel picks who shares a story", emotion: "playful" },
-    { start: "13:50", end: "14:00", title: "Certificates", emotion: "inspired" },
-    { start: "14:00", end: "14:20", title: "Games and awards", emotion: "playful" },
-    { start: "14:20", end: "14:35", title: "Aftermovie premiere", emotion: "happy" },
-    { start: "14:35", end: "14:55", title: "Mini concert", emotion: "energized" },
-    { start: "14:55", end: "15:10", title: "Group photos and closing", short: "Photos and closing", emotion: "happy" },
-    { start: "15:10", end: "16:10", title: "Eat together", emotion: "happy" },
+    { start: "12:30", end: "13:00", part: "Arriving", title: "Registration", note: "Grab your name tag on the 11th floor", emotion: "confident" },
+    { start: "13:00", end: "13:15", part: "Arriving", title: "Band performance", emotion: "energized" },
+    { start: "13:15", end: "13:25", part: "The programme", title: "Opening", emotion: "happy" },
+    { start: "13:25", end: "13:35", part: "The programme", title: "Welcome from Pak Unggul", short: "Welcome speech", emotion: "inspired" },
+    { start: "13:35", end: "13:50", part: "The programme", title: "Testimonies", note: "A spin wheel picks who shares a story", emotion: "playful" },
+    { start: "13:50", end: "14:00", part: "The programme", title: "Certificates", emotion: "inspired" },
+    { start: "14:00", end: "14:20", part: "The programme", title: "Games and awards", emotion: "playful" },
+    { start: "14:20", end: "14:35", part: "The programme", title: "Aftermovie premiere", emotion: "happy" },
+    { start: "14:35", end: "14:55", part: "The programme", title: "Mini concert", emotion: "energized" },
+    { start: "14:55", end: "15:10", part: "Wrapping up", title: "Group photos and closing", short: "Photos and closing", emotion: "happy" },
+    { start: "15:10", end: "16:10", part: "Wrapping up", title: "Eat together", emotion: "happy" },
   ] as AgendaItem[],
 
   venue: {
