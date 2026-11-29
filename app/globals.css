@@ -3841,35 +3841,13 @@ html[data-snap="loose"] :is(.menu, .scene) {
   stroke: var(--lime);
   stroke-width: 4;
 }
-/* the lot is drawn at the plan's centre, so the pin and label line up with it on any shape */
+/* the lot is drawn at the plan's centre, so the pin lines up with it on any shape */
 .hood-pin {
   position: absolute;
   left: 50%;
   top: 50%;
-  translate: -50% -118%;
+  translate: -50% -88%;
   filter: drop-shadow(0 6px 6px rgba(10, 40, 20, 0.35));
-}
-.hood-label {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  translate: -50% 30px;
-  display: grid;
-  justify-items: center;
-  padding: 6px 14px 7px;
-  border-radius: 12px;
-  background: #fff;
-  color: var(--ink);
-  line-height: 1.15;
-  white-space: nowrap;
-  box-shadow: 0 8px 16px -10px rgba(5, 30, 80, 0.7);
-}
-.hood-label b {
-  font-size: 0.95rem;
-}
-.hood-label small {
-  font-size: 0.74rem;
-  color: var(--ink-soft);
 }
 .lot-map-btn {
   position: absolute;
@@ -3938,6 +3916,28 @@ html[data-snap="loose"] :is(.menu, .scene) {
   display: none;
 }
 .boot-guest {
+  display: block;
   color: #fff;
+  font-size: 0.95rem;
   font-weight: 700;
+}
+
+/* Memories on a tall phone: bigger, portrait covers fill the screen instead
+   of leaving a band of empty purple under the button. */
+@media (max-width: 859px) and (min-height: 760px) {
+  .album {
+    width: min(74vw, 290px);
+  }
+  .album-cover {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+/* RSVP: the game puts its dialogs over the world, not over a flat colour,
+   so the question sits on a soft, blurred Global Night behind a blue wash. */
+.rsvp {
+  background:
+    linear-gradient(180deg, rgba(29, 95, 192, 0.78) 0%, rgba(15, 63, 143, 0.92) 100%),
+    url(/art/bg-gn-soft.webp) center / cover no-repeat,
+    #1d5fc0;
 }

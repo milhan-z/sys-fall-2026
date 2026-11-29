@@ -33,6 +33,8 @@ export interface AgendaItem {
   start: string; // "13:00", WIB
   end: string;
   title: string;
+  /** a shorter name for the small session buttons, when the title runs long */
+  short?: string;
   note?: string;
   emotion: Emotion;
 }
@@ -185,13 +187,13 @@ export const site = {
     { start: "12:30", end: "13:00", title: "Registration", note: "Grab your name tag on the 11th floor", emotion: "confident" },
     { start: "13:00", end: "13:15", title: "Band performance", emotion: "energized" },
     { start: "13:15", end: "13:25", title: "Opening", emotion: "happy" },
-    { start: "13:25", end: "13:35", title: "Welcome from Pak Unggul", emotion: "inspired" },
+    { start: "13:25", end: "13:35", title: "Welcome from Pak Unggul", short: "Welcome speech", emotion: "inspired" },
     { start: "13:35", end: "13:50", title: "Testimonies", note: "A spin wheel picks who shares a story", emotion: "playful" },
     { start: "13:50", end: "14:00", title: "Certificates", emotion: "inspired" },
     { start: "14:00", end: "14:20", title: "Games and awards", emotion: "playful" },
     { start: "14:20", end: "14:35", title: "Aftermovie premiere", emotion: "happy" },
     { start: "14:35", end: "14:55", title: "Mini concert", emotion: "energized" },
-    { start: "14:55", end: "15:10", title: "Group photos and closing", emotion: "happy" },
+    { start: "14:55", end: "15:10", title: "Group photos and closing", short: "Photos and closing", emotion: "happy" },
     { start: "15:10", end: "16:10", title: "Eat together", emotion: "happy" },
   ] as AgendaItem[],
 

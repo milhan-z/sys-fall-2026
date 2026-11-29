@@ -41,11 +41,7 @@ export default function Venue() {
                   <rect className="hood-lot" x="164" y="128" width="72" height="44" rx="8" />
                 </svg>
                 <span className="hood-pin">
-                  <Plumbob size={26} speed={80} />
-                </span>
-                <span className="hood-label">
-                  <b>{v.name}</b>
-                  <small>{v.neighborhood.split(",")[0]}</small>
+                  <Plumbob size={34} speed={80} />
                 </span>
                 <button
                   type="button"

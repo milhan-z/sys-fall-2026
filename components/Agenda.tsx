@@ -178,11 +178,13 @@ export default function Agenda() {
                   data-state={state}
                   style={{ "--c": c, "--on": inkOn(c), "--fill": state === "done" ? 1 : state === "now" ? f : 0 } as React.CSSProperties}
                 >
-                  <button type="button" className="q-item" onClick={() => jump(a.start)} aria-current={state === "now" ? "step" : undefined}>
+                  <button type="button" className="q-item" onClick={() => jump(a.start)} aria-current={state === "now" ? "step" : undefined} aria-label={`${a.start}, ${a.title}`}>
                     <span className="q-bubble" aria-hidden="true">
                       {a.start}
                     </span>
-                    <span className="q-title">{a.title}</span>
+                    <span className="q-title">
+                      {a.short ?? a.title}
+                    </span>
                   </button>
                 </li>
               );

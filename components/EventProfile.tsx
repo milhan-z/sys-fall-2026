@@ -59,8 +59,8 @@ export default function EventProfile() {
             </dd>
           </div>
           <div className="cell">
-            <dt>Time (UTC+7)</dt>
-            <dd>{e.timeLabel}</dd>
+            <dt>Time, WIB (UTC+7)</dt>
+            <dd>{e.timeLabel.replace(" WIB", "")}</dd>
           </div>
           <div className="cell">
             <dt>Dress code</dt>
