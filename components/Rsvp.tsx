@@ -372,7 +372,7 @@ export default function Rsvp() {
                   setRsvpName(null);
                 }}
               >
-                Send another RSVP
+                Change my answer
               </button>
             </div>
           </div>

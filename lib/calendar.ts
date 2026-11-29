@@ -22,6 +22,10 @@ export function googleCalendarUrl() {
   return `https://calendar.google.com/calendar/render?${p}`;
 }
 
+// Built at run time: the minifier folds a literal "\r\n" join into a template
+// string, and template strings turn CRLF into LF. Calendar files need CRLF.
+const CRLF = String.fromCharCode(13, 10);
+
 /** The .ics text, served by app/calendar.ics as a real file (in-app browsers ignore generated downloads). */
 export function icsText(now = new Date()) {
   const e = site.event;
@@ -48,7 +52,7 @@ export function icsText(now = new Date()) {
     "END:VEVENT",
     "END:VCALENDAR",
     "",
-  ].join("\r\n");
+  ].join(CRLF);
 }
 
 export const ICS_PATH = "/calendar.ics";

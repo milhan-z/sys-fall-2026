@@ -3837,16 +3837,31 @@ html[data-snap="loose"] :is(.menu, .scene) {
   stroke-width: 3;
 }
 .hood-lot {
-  fill: #fff;
+  fill: #eef8dc;
   stroke: var(--lime);
   stroke-width: 4;
+}
+.hood-tower {
+  fill: #fff;
+  stroke: #b9d98a;
+  stroke-width: 2;
+}
+.hood-field {
+  fill: #8fcf7e;
+  stroke: #fff;
+  stroke-width: 3;
+}
+.hood-field-line {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.8);
+  stroke-width: 2;
 }
 /* the lot is drawn at the plan's centre, so the pin lines up with it on any shape */
 .hood-pin {
   position: absolute;
   left: 50%;
   top: 50%;
-  translate: -50% -88%;
+  translate: -50% -78%;
   filter: drop-shadow(0 6px 6px rgba(10, 40, 20, 0.35));
 }
 .lot-map-btn {
@@ -3940,4 +3955,9 @@ html[data-snap="loose"] :is(.menu, .scene) {
     linear-gradient(180deg, rgba(29, 95, 192, 0.78) 0%, rgba(15, 63, 143, 0.92) 100%),
     url(/art/bg-gn-soft.webp) center / cover no-repeat,
     #1d5fc0;
+}
+
+/* Keyboard focus and jumps to a section never land under the mood badge and music button. */
+html {
+  scroll-padding-bottom: calc(var(--hud-h) + 20px);
 }
