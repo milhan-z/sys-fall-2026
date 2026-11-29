@@ -10,8 +10,8 @@ import { useInView } from "./useInView";
 export default function Venue() {
   const [ref, inView] = useInView<HTMLElement>();
   const v = site.venue;
-  // Google's map pulls in about a megabyte of scripts and tiles, so a drawn
-  // plan shows first and the live map loads only when asked for.
+  // Google's map pulls in about a megabyte of scripts and tiles, so a still
+  // map shows first and the live map loads only when asked for.
   const [showMap, setShowMap] = useState(false);
   return (
     <section ref={ref} id="venue" className="scene build" data-in={inView} aria-labelledby="venue-title">
@@ -26,30 +26,16 @@ export default function Venue() {
               <iframe title={`Map of ${v.name}`} src={v.mapEmbedUrl} referrerPolicy="no-referrer-when-downgrade" />
             ) : (
               <>
-                {/* The neighbourhood view: a drawn plan of the campus around the lot,
-                    with the lot marked the way the world map marks a household. */}
-<svg className="hood" viewBox="0 0 400 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                  <path className="hood-park" d="M-10 330c44-16 90-6 118 12s40 60 10 92-108 30-138 10z" />
-                  <path className="hood-park" d="M300 -10c30 22 70 26 110 14v120c-40 12-92 0-114-32s-18-74 4-102z" />
-                  <rect className="hood-field" x="300" y="372" width="84" height="120" rx="10" />
-                  <path className="hood-field-line" d="M300 432h84M342 372v120" />
-                  <path className="hood-river" d="M-20 352c70 8 124-16 184-8s108 36 168 32 70-10 90-14" />
-                  <path className="hood-road" d="M-20 196h440M-20 470h440M96 -20v560M286 -20v560" />
-                  <path className="hood-lane" d="M96 260h68M286 120c-30 0-50 40-60 76" />
-                  <rect className="hood-block" x="16" y="30" width="62" height="56" rx="6" />
-                  <rect className="hood-block" x="16" y="108" width="62" height="70" rx="6" />
-                  <rect className="hood-block" x="116" y="26" width="76" height="62" rx="6" />
-                  <rect className="hood-block" x="116" y="108" width="150" height="70" rx="6" />
-                  <rect className="hood-block" x="306" y="214" width="78" height="46" rx="6" />
-                  <rect className="hood-block" x="306" y="276" width="78" height="40" rx="6" />
-                  <rect className="hood-block" x="16" y="214" width="62" height="70" rx="6" />
-                  <rect className="hood-block" x="116" y="400" width="150" height="54" rx="6" />
-                  <rect className="hood-lot" x="160" y="232" width="80" height="56" rx="8" />
-                  <rect className="hood-tower" x="182" y="244" width="36" height="32" rx="4" />
-                </svg>
-                <span className="hood-pin">
-                  <Plumbob size={40} speed={80} />
+                {/* The real streets around the venue (OpenStreetMap), shown at
+                    reading size and centred on Tower 2, with the lot marked by a
+                    plumbob the way the world map marks a household. */}
+                <span className="lot-still" aria-hidden="true">
+                  <img src="/art/venue-map.webp" alt="" width={1000} height={700} decoding="async" loading="lazy" />
                 </span>
+                <span className="lot-pin" aria-hidden="true">
+                  <Plumbob size={34} speed={80} />
+                </span>
+                <small className="lot-credit">© OpenStreetMap contributors</small>
                 <button
                   type="button"
                   className="chip press lot-map-btn"

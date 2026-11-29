@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { site } from "@/data/site";
 import { jakartaNow } from "@/lib/calendar";
-import Glyph from "./Glyph";
 import Plumbob from "./Plumbob";
 import SaveDate from "./SaveDate";
 import SimsType from "./SimsType";
@@ -11,32 +10,34 @@ import { useInView } from "./useInView";
 
 const DAY = 86_400_000;
 
-function socialNeed(now: number) {
+/** How far off the party is, in words. Shown under the date. */
+function countdown(now: number) {
   const start = new Date(site.event.start).getTime();
   const end = new Date(site.event.end).getTime();
+  if (now >= end) return "Thank you for coming";
+  if (now >= start) return "Happening now on the 11th floor";
+  if (jakartaNow(new Date(now)).date === jakartaNow(new Date(start)).date) return "Today, doors open at 12:30";
   const days = Math.ceil((start - now) / DAY);
-  if (now >= end) return { fill: 1, label: "Fully satisfied", note: "Thank you for coming. See you soon, for real." };
-  if (now >= start) return { fill: 1, label: "Party time", note: "It's happening right now on the 11th floor." };
-  const today = jakartaNow(new Date(now)).date === jakartaNow(new Date(start)).date;
-  if (today) return { fill: 0.96, label: "Today", note: "Party starts at 12:30. Bring your buddy." };
-  const fill = Math.max(0.08, Math.min(0.92, 1 - days / 45));
-  return { fill, label: days === 1 ? "1 day to go" : `${days} days to go`, note: "" };
+  return days === 1 ? "Tomorrow" : `In ${days} days`;
 }
 
-const needColor = (f: number) => (f < 0.34 ? "var(--need-orange)" : f < 0.67 ? "var(--need-yellow)" : "var(--need-green)");
+/** "Live band, gift exchange, games and certificates" */
+function listOf(items: string[]) {
+  const l = items.map((t, i) => (i === 0 ? t : t.charAt(0).toLowerCase() + t.slice(1)));
+  return l.length < 2 ? l.join("") : `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}`;
+}
 
 export default function EventProfile() {
   const [ref, inView] = useInView<HTMLElement>();
-  const [need, setNeed] = useState<ReturnType<typeof socialNeed> | null>(null);
+  const [left, setLeft] = useState<string | null>(null);
   useEffect(() => {
-    const tick = () => setNeed(socialNeed(Date.now()));
+    const tick = () => setLeft(countdown(Date.now()));
     tick();
     const id = window.setInterval(tick, 60_000);
     return () => window.clearInterval(id);
   }, []);
 
   const e = site.event;
-  const fill = inView ? (need?.fill ?? 0) : 0;
 
   return (
     <section ref={ref} id="details" className="scene cas" data-in={inView} aria-labelledby="details-title">
@@ -54,7 +55,10 @@ export default function EventProfile() {
           <div className="cell is-wide">
             <dt>Date</dt>
             <dd className="cell-lead cell-row">
-              <span>{e.dateLabel}</span>
+              <span>
+                {e.dateLabel}
+                <small className="cell-when">{left ?? "\u00a0"}</small>
+              </span>
               <SaveDate />
             </dd>
           </div>
@@ -75,51 +79,12 @@ export default function EventProfile() {
               </a>
             </dd>
           </div>
-          <div className="cell is-wide cell-need">
-            <dt>Social</dt>
-            <dd>
-              <span className="need-bar" style={{ "--c": needColor(need?.fill ?? 0) } as React.CSSProperties}>
-                <span className="need-badge" aria-hidden="true">
-                  <Glyph name="social" />
-                </span>
-                <span
-                  className="capsule"
-                  role="meter"
-                  aria-label="Days until the party"
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={Math.round((need?.fill ?? 0) * 100)}
-                  aria-valuetext={need?.label}
-                >
-                  <i style={{ "--fill": fill, "--c": needColor(need?.fill ?? 0) } as React.CSSProperties} />
-                </span>
-              </span>
-              <span className="need-count">{need?.label ?? " "}</span>
-              {need?.note && <span className="need-note">{need.note}</span>}
-            </dd>
+          <div className="cell is-wide">
+            <dt>What&apos;s on</dt>
+            <dd className="cell-plain">{listOf(e.traits.map((t) => t.label))}</dd>
           </div>
         </dl>
 
-        <div className="aspiration">
-          <span className="asp-hex" aria-hidden="true">
-            <Glyph name="star" />
-          </span>
-          <div>
-            <SimsType k="aspiration" className="cas-label" />
-            <p>{e.aspiration}</p>
-          </div>
-        </div>
-
-        <div className="traits">
-          <SimsType k="traits" className="cas-label" />
-          <ul>
-            {e.traits.map((t) => (
-              <li key={t.label} className="tag">
-                {t.label}
-              </li>
-            ))}
-          </ul>
-        </div>
       </div>
     </section>
   );

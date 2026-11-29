@@ -222,6 +222,7 @@ export const site = {
 
   rsvp: {
     deadlineLabel: "Reply by Wednesday, 16 December", // MOCK
+    deadlineShort: "Reply by 16 December", // the mood badge, before they answer
     fields: {
       name: "Full name",
       studyProgram: "Study program",

@@ -3621,35 +3621,6 @@ html[data-snap="loose"] :is(.menu, .scene) {
   scroll-snap-stop: normal;
 }
 
-/* Create a Sim on a wide screen: the Sim's side on the left (name tab,
-   aspiration, traits), the facts panel on the right, like the game. */
-@media (min-width: 860px) {
-  .cas-grid {
-    width: min(100%, 920px);
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    grid-template-areas:
-      "tab cells"
-      "asp cells"
-      "traits cells";
-    grid-template-rows: auto auto 1fr;
-    column-gap: 48px;
-    align-items: start;
-  }
-  .cas-grid > .cas-tab {
-    grid-area: tab;
-  }
-  .cas-grid > .cells {
-    grid-area: cells;
-  }
-  .cas-grid > .aspiration {
-    grid-area: asp;
-    margin-top: 0;
-  }
-  .cas-grid > .traits {
-    grid-area: traits;
-  }
-}
-
 /* Rundown queue on a wide screen: room for the edge fade, so the first
    bubble isn't clipped by it. */
 @media (min-width: 760px) {
@@ -3801,68 +3772,44 @@ html[data-snap="loose"] :is(.menu, .scene) {
   --mood-deep: #2c44aa;
 }
 
-/* Venue: a drawn neighbourhood view stands in for Google's map, which loads
-   only when asked for. The lot is marked like a household on the world map. */
-.hood {
+/* Venue: a still of the real streets (OpenStreetMap) stands in for Google's
+   map, which loads only when asked for. The still is shown at reading size,
+   not shrunk to fit, so street and building names stay legible on a phone;
+   Tower 2 sits at (501.6, 359.8) in its 1000 by 700 frame and is kept at the
+   centre of the panel whatever its shape. */
+.lot-still {
   position: absolute;
   inset: 2px;
-  width: calc(100% - 4px);
-  height: calc(100% - 4px);
+  overflow: hidden;
   border-radius: 4px;
-  background: #cfe8d2;
+  background: #f2efe9;
 }
-.hood-park {
-  fill: #a9d8a0;
+.lot-still img {
+  position: absolute;
+  left: calc(50% - 501.6px);
+  top: calc(50% - 359.8px);
+  width: 1000px;
+  max-width: none;
+  height: 700px;
 }
-.hood-river {
-  fill: none;
-  stroke: #79c2ea;
-  stroke-width: 26;
-  stroke-linecap: round;
-}
-.hood-road {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 14;
-}
-.hood-lane {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 6;
-  stroke-linecap: round;
-}
-.hood-block {
-  fill: #e9eef5;
-  stroke: #fff;
-  stroke-width: 3;
-}
-.hood-lot {
-  fill: #eef8dc;
-  stroke: var(--lime);
-  stroke-width: 4;
-}
-.hood-tower {
-  fill: #fff;
-  stroke: #b9d98a;
-  stroke-width: 2;
-}
-.hood-field {
-  fill: #8fcf7e;
-  stroke: #fff;
-  stroke-width: 3;
-}
-.hood-field-line {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.8);
-  stroke-width: 2;
-}
-/* the lot is drawn at the plan's centre, so the pin lines up with it on any shape */
-.hood-pin {
+.lot-pin {
   position: absolute;
   left: 50%;
   top: 50%;
-  translate: -50% -78%;
-  filter: drop-shadow(0 6px 6px rgba(10, 40, 20, 0.35));
+  translate: -50% -100%;
+  margin-top: -10px;
+  filter: drop-shadow(0 6px 5px rgba(10, 40, 20, 0.35));
+}
+.lot-credit {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #4a5568;
+  font-size: 0.66rem;
+  line-height: 1.5;
 }
 .lot-map-btn {
   position: absolute;
@@ -3972,4 +3919,61 @@ html {
     padding-inline: 9px;
     font-size: 0.82rem;
   }
+}
+
+/* Round 5: Details is one panel of facts. The countdown sits under the date
+   as plain words, and the program is one line, instead of a need bar, an
+   aspiration and trait chips that read as decoration. */
+.cell-when {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink-soft);
+}
+.cell dd.cell-plain {
+  font-weight: 500;
+  line-height: 1.4;
+}
+@media (min-width: 860px) {
+  .cas-grid {
+    width: min(100%, 560px);
+  }
+}
+
+/* RSVP, first question: the two answers sit inside the dialog with the same
+   20px inset as its title and its "Reply by" line, instead of running into
+   the dialog's edges. */
+.attend-pick {
+  gap: 10px;
+  margin: 0;
+  padding: 16px 20px 2px;
+}
+.attend {
+  border-radius: 10px;
+}
+.dialog-text {
+  text-wrap: balance;
+}
+
+/* Footer: the goodbye, then the share button with room around it, then the
+   small print as its own quiet block. */
+.foot-sub {
+  margin: 2px 0 18px;
+}
+.foot-share {
+  margin-bottom: 26px;
+}
+.foot-fine {
+  display: grid;
+  gap: 6px;
+  max-width: 36ch;
+  margin-inline: auto;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.62);
+  text-wrap: balance;
 }
