@@ -512,8 +512,10 @@ export default function Rsvp() {
               ) : (
                 <p className="deadline">{site.rsvp.deadlineLabel}</p>
               )}
+              {/* Separate keys, so React swaps the element instead of flipping its type to submit mid-click,
+                  which would send the form from the step before the last. */}
               {going === null ? null : !last ? (
-                <button className="send" type="button" onClick={next}>
+                <button key="next" className="send" type="button" onClick={next}>
                   <SimsType k="next" />
                   <span className="round is-go press" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="currentColor">
@@ -522,7 +524,7 @@ export default function Rsvp() {
                   </span>
                 </button>
               ) : (
-                <button className="send" type="submit" disabled={sending}>
+                <button key="send" className="send" type="submit" disabled={sending}>
                   <SimsType k={sending ? "sending" : "send"} />
                   <span className={`round is-go press`} aria-hidden="true">
                     {sending ? <span className="spinner" /> : <Glyph name="check" />}
