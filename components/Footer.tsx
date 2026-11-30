@@ -15,7 +15,7 @@ export default function Footer() {
         <p>
           Music: &ldquo;{site.music.title}&rdquo;, {site.music.credit}.
         </p>
-        <p>A fan-made invitation. Not endorsed by or affiliated with EA or its licensors.</p>
+        <p>An invitation. Not endorsed by or affiliated with EA or its licensors.</p>
       </div>
     </footer>
   );
