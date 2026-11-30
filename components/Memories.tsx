@@ -15,7 +15,6 @@ function coverFor(id: string) {
   return { bg: s?.bg ?? null, chars: s?.chars ?? null };
 }
 
-
 export default function Memories() {
   const albums = site.memories.albums as readonly Album[];
   const dlg = useRef<HTMLDialogElement>(null);
@@ -156,7 +155,9 @@ export default function Memories() {
 
         <div className="pager">
           <button className="pager-btn press" aria-label="Previous album" onClick={() => step(-1)} disabled={page <= 0}>
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.7 5.3 16.1 6.7 10.8 12l5.3 5.3-1.4 1.4L8 12z" /></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M14.7 5.3 16.1 6.7 10.8 12l5.3 5.3-1.4 1.4L8 12z" />
+            </svg>
           </button>
           <span className="pager-pill" aria-live="polite">
             <span className="sr-only">
@@ -167,7 +168,9 @@ export default function Memories() {
             ))}
           </span>
           <button className="pager-btn press" aria-label="Next album" onClick={() => step(1)} disabled={page >= albums.length - 1}>
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.3 5.3 7.9 6.7 13.2 12l-5.3 5.3 1.4 1.4L16 12z" /></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M9.3 5.3 7.9 6.7 13.2 12l-5.3 5.3 1.4 1.4L16 12z" />
+            </svg>
           </button>
         </div>
 
@@ -194,14 +197,20 @@ export default function Memories() {
             <div className="album-head">
               <h3 className="dialog-title">{open.title}</h3>
               <button className="round press" aria-label="Close" onClick={() => dlg.current?.close()}>
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.3 5.7 16.9 4.3 12 9.2 7.1 4.3 5.7 5.7l4.9 4.9-4.9 4.9 1.4 1.4 4.9-4.9 4.9 4.9 1.4-1.4-4.9-4.9z" /></svg>
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M18.3 5.7 16.9 4.3 12 9.2 7.1 4.3 5.7 5.7l4.9 4.9-4.9 4.9 1.4 1.4 4.9-4.9 4.9 4.9 1.4-1.4-4.9-4.9z" />
+                </svg>
               </button>
             </div>
             <div className="album-photos">
               {open.photos.map((p, i) => (
                 <figure key={p.src ?? `${open.id}-${i}`} className={p.src ? "snap" : "snap is-empty"}>
                   {p.src ? (
-                    <button className="snap-open" onClick={() => showPhoto(shots.findIndex((s) => s.src === p.src))} aria-label={`Open photo: ${p.caption ?? `${i + 1} of ${open.photos.length}`}`}>
+                    <button
+                      className="snap-open"
+                      onClick={() => showPhoto(shots.findIndex((s) => s.src === p.src))}
+                      aria-label={`Open photo: ${p.caption ?? `${i + 1} of ${open.photos.length}`}`}
+                    >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={p.src} alt="" loading="lazy" />
                     </button>
@@ -242,7 +251,9 @@ export default function Memories() {
             {photo !== null && shots.length ? `${photo + 1} of ${shots.length}` : ""}
           </p>
           <button className="round press" aria-label="Back to the album" onClick={() => viewer.current?.close()} autoFocus>
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.3 5.7 16.9 4.3 12 9.2 7.1 4.3 5.7 5.7l4.9 4.9-4.9 4.9 1.4 1.4 4.9-4.9 4.9 4.9 1.4-1.4-4.9-4.9z" /></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M18.3 5.7 16.9 4.3 12 9.2 7.1 4.3 5.7 5.7l4.9 4.9-4.9 4.9 1.4 1.4 4.9-4.9 4.9 4.9 1.4-1.4-4.9-4.9z" />
+            </svg>
           </button>
         </div>
         <div className="viewer-track" ref={vtrack} onScroll={onPhotoScroll}>
@@ -263,10 +274,19 @@ export default function Memories() {
         {shots.length > 1 && (
           <>
             <button className="viewer-arrow is-prev press" aria-label="Previous photo" onClick={() => stepPhoto(-1)} disabled={!photo}>
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.7 5.3 16.1 6.7 10.8 12l5.3 5.3-1.4 1.4L8 12z" /></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M14.7 5.3 16.1 6.7 10.8 12l5.3 5.3-1.4 1.4L8 12z" />
+              </svg>
             </button>
-            <button className="viewer-arrow is-next press" aria-label="Next photo" onClick={() => stepPhoto(1)} disabled={photo === shots.length - 1}>
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.3 5.3 7.9 6.7 13.2 12l-5.3 5.3 1.4 1.4L16 12z" /></svg>
+            <button
+              className="viewer-arrow is-next press"
+              aria-label="Next photo"
+              onClick={() => stepPhoto(1)}
+              disabled={photo === shots.length - 1}
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M9.3 5.3 7.9 6.7 13.2 12l-5.3 5.3 1.4 1.4L16 12z" />
+              </svg>
             </button>
           </>
         )}

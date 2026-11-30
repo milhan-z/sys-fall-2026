@@ -1,6 +1,10 @@
 import { site } from "@/data/site";
 
-const stamp = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+const stamp = (iso: string) =>
+  new Date(iso)
+    .toISOString()
+    .replace(/[-:]/g, "")
+    .replace(/\.\d{3}/, "");
 
 // No commas in the title: a comma is a separator in calendar files, and strict
 // calendar apps cut the title at an unescaped one.

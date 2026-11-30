@@ -2,19 +2,23 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { site } from "@/data/site";
-import { loadMusic, onMusic, pause, play, type MusicState } from "@/lib/music";
+import { loadMusic, onMusic, pause, play, preloadMusic, type MusicState } from "@/lib/music";
+import { preloadImages } from "@/lib/preload";
 import { pop } from "@/lib/sound";
 import Plumbob from "./Plumbob";
 import SimsType from "./SimsType";
 
 // The loading screen plays the semester back, like the game's newer loading
 // screens: one flashback after another under the See You Soon title, tips in
-// a blue band. It starts by itself; the one tap is Play, which also starts
-// the song (browsers only allow sound that starts from a tap).
+// a blue band. Behind it every picture and the song download, and the bar
+// shows how far that has got. It starts by itself; the one tap is Play, which
+// also starts the song (browsers only allow sound that starts from a tap).
 const SHOTS = site.slides.filter((s) => s.bg && s.chars);
 const SHOT_MS = 1500;
 const LAP_MS = SHOTS.length * SHOT_MS; // every flashback shows once while loading
-const MAX_LOAD_MS = LAP_MS + 5000; // a slow network never traps anyone
+const MAX_LOAD_MS = 20000; // a slow network never traps anyone: Play shows anyway, the rest keeps loading
+// How much of the bar each part fills. Pictures and the song are most of the wait.
+const WEIGHT = { page: 0.05, fonts: 0.05, images: 0.55, music: 0.35 };
 const soft = (src: string) => src.replace(/\.webp$/, "-soft.webp");
 
 type Phase = "loading" | "ready" | "leaving" | "gone";
@@ -51,7 +55,11 @@ const GOING_KEY = "sys-fall-2026-rsvp-going";
 function guestFromUrl() {
   try {
     const raw = new URLSearchParams(window.location.search).get("to") ?? "";
-    const name = raw.replace(/[^\p{L}\p{M} .'\u2019-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 40);
+    const name = raw
+      .replace(/[^\p{L}\p{M} .'\u2019-]/gu, "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 40);
     return name.length >= 2 ? name : null;
   } catch {
     return null;
@@ -71,7 +79,7 @@ export default function Experience({ children }: { children: React.ReactNode }) 
   const boot = useRef<HTMLDivElement>(null);
   const lockup = useRef<HTMLDivElement>(null);
   const shots = useRef<HTMLDivElement>(null);
-  const ready = useRef({ fonts: false, page: false });
+  const loaded = useRef({ page: 0, fonts: 0, images: 0, music: 0 });
   const playBtn = useRef<HTMLButtonElement>(null);
   const seen = useRef(false);
 
@@ -127,24 +135,31 @@ export default function Experience({ children }: { children: React.ReactNode }) 
 
   // Everything starts loading at once, while the flashbacks play.
   useEffect(() => {
+    const l = loaded.current;
     loadMusic();
-    document.fonts?.ready.then(() => (ready.current.fonts = true));
-    if (document.readyState === "complete") ready.current.page = true;
-    else window.addEventListener("load", () => (ready.current.page = true), { once: true });
+    if (document.fonts) document.fonts.ready.then(() => (l.fonts = 1));
+    else l.fonts = 1;
+    if (document.readyState === "complete") l.page = 1;
+    else window.addEventListener("load", () => (l.page = 1), { once: true });
+    void preloadImages((p) => (l.images = p));
+    void preloadMusic((p) => (l.music = p));
   }, []);
 
-  // Loading: one lap of the flashbacks, longer only if the page isn't ready.
+  // Loading: at least one lap of the flashbacks (one flashback for a returning
+  // guest, whose files are cached), longer while files are still arriving.
   useEffect(() => {
     if (phase !== "loading") return;
     const t0 = performance.now();
+    const lap = seen.current ? SHOT_MS : LAP_MS;
     const id = window.setInterval(() => {
       const elapsed = performance.now() - t0;
-      const r = ready.current;
-      const parts = (Number(r.fonts) + Number(r.page)) / 2;
-      setProgress((prev) => Math.max(prev, Math.min(elapsed / (seen.current ? SHOT_MS : LAP_MS), 0.25 + parts * 0.75)));
-      setShot(Math.min(SHOTS.length - 1, Math.floor(elapsed / SHOT_MS)));
-      const lap = seen.current ? SHOT_MS : LAP_MS;
-      if ((parts === 1 && elapsed >= lap) || elapsed >= MAX_LOAD_MS) {
+      const l = loaded.current;
+      const real = l.page * WEIGHT.page + l.fonts * WEIGHT.fonts + l.images * WEIGHT.images + l.music * WEIGHT.music;
+      const done = real > 0.999;
+      // The bar follows the real download, but never outruns the flashbacks.
+      setProgress((prev) => Math.max(prev, Math.min(real, elapsed / lap)));
+      setShot(Math.floor(elapsed / SHOT_MS) % SHOTS.length);
+      if ((done && elapsed >= lap) || elapsed >= MAX_LOAD_MS) {
         setProgress(1);
         setPhase((ph) => (ph === "loading" ? "ready" : ph));
         window.clearInterval(id);
@@ -253,10 +268,20 @@ export default function Experience({ children }: { children: React.ReactNode }) 
               {site.household}
             </p>
             <h1 className="boot-title">
-              <span className="sr-only">{site.title.join(" ")}, {site.edition}</span>
+              <span className="sr-only">
+                {site.title.join(" ")}, {site.edition}
+              </span>
               {SHOTS.map((s, i) => (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={s.id} className={i === shot ? "is-on" : undefined} src={`/art/title-${s.id}.webp`} alt="" width={1207} height={537} aria-hidden="true" />
+                <img
+                  key={s.id}
+                  className={i === shot ? "is-on" : undefined}
+                  src={`/art/title-${s.id}.webp`}
+                  alt=""
+                  width={1207}
+                  height={537}
+                  aria-hidden="true"
+                />
               ))}
             </h1>
             <p key={sl.id} className="boot-pill" style={{ "--t-pill": sl.pill, "--t-pill-ink": sl.pillInk } as React.CSSProperties}>
@@ -308,7 +333,6 @@ export default function Experience({ children }: { children: React.ReactNode }) 
       <div className="experience" inert={booting}>
         {children}
       </div>
-
     </ExperienceCtx.Provider>
   );
 }

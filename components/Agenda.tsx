@@ -79,7 +79,14 @@ export default function Agenda() {
           </p>
           {status && <span className={`plan-status${running ? " is-live" : ""}`}>{status}</span>}
           {running && (
-            <span className="plan-bar" role="progressbar" aria-label="How far into the afternoon" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(share * 100)}>
+            <span
+              className="plan-bar"
+              role="progressbar"
+              aria-label="How far into the afternoon"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(share * 100)}
+            >
               <span style={{ width: `${share * 100}%` }} />
             </span>
           )}
@@ -105,7 +112,14 @@ export default function Agenda() {
                       {st === "now" && <span className="plan-tag">Now</span>}
                       {st === "done" && (
                         <svg className="plan-tick" viewBox="0 0 16 16" role="img" aria-label="Done">
-                          <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                          <path
+                            d="M3.5 8.5l3 3 6-7"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
                         </svg>
                       )}
                     </li>
@@ -116,7 +130,11 @@ export default function Agenda() {
         ))}
 
         <p className="plan-foot">
-          {over ? "Thank you for coming." : phase === "day" ? "Following the real clock in Surabaya." : "On the day, this list follows the real clock."}
+          {over
+            ? "Thank you for coming."
+            : phase === "day"
+              ? "Following the real clock in Surabaya."
+              : "On the day, this list follows the real clock."}
         </p>
       </div>
     </section>

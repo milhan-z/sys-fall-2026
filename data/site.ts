@@ -19,10 +19,13 @@ export const EMOTION_COLOR: Record<Emotion, string> = {
 
 /** White or dark text, whichever reads better on an emotion colour. */
 export function inkOn(hex: string) {
-  const c = hex.replace("#", "").match(/../g)!.map((h) => {
-    const v = parseInt(h, 16) / 255;
-    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-  });
+  const c = hex
+    .replace("#", "")
+    .match(/../g)!
+    .map((h) => {
+      const v = parseInt(h, 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    });
   const L = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
   const vsWhite = 1.05 / (L + 0.05);
   const vsInk = (L + 0.05) / 0.074; // #0d2a55
@@ -188,7 +191,13 @@ export const site = {
     { start: "13:00", end: "13:15", part: "Arriving", title: "Band performance" },
     { start: "13:15", end: "13:25", part: "The programme", title: "Opening" },
     { start: "13:25", end: "13:35", part: "The programme", title: "Farewell remark from ITS Global Engagement" },
-    { start: "13:35", end: "13:50", part: "The programme", title: "Students' farewell words", note: "A spin wheel picks who takes the mic" },
+    {
+      start: "13:35",
+      end: "13:50",
+      part: "The programme",
+      title: "Students' farewell words",
+      note: "A spin wheel picks who takes the mic",
+    },
     { start: "13:50", end: "14:00", part: "The programme", title: "Certificate awarding" },
     { start: "14:00", end: "14:20", part: "The programme", title: "SYS Fall Games and awards" },
     { start: "14:20", end: "14:35", part: "The programme", title: "Aftermovie premiere" },
@@ -212,11 +221,56 @@ export const site = {
     // { src: "/images/gallery/jcc/01.jpg", caption: "Ice breakers" }; an
     // entry without src shows as an empty frame.
     albums: [
-      { id: "oweek", title: "O-Week", tint: "#f2a21b", photos: [{ caption: "Registration day" }, { caption: "First campus tour" }, { caption: "Welcome dance" }, { caption: "Everyone's first group photo" }] },
-      { id: "globalnight", title: "Global Night", tint: "#e0457b", photos: [{ caption: "Food booths" }, { caption: "Sate on the grill" }, { caption: "Games under the lights" }, { caption: "Late-night dancing" }] },
-      { id: "jcc", title: "JCC", tint: "#2f9e6a", photos: [{ caption: "Ice breakers" }, { caption: "The spring pool" }, { caption: "Jamu tasting" }, { caption: "Gazebo naps" }] },
-      { id: "sports", title: "Sports Day", tint: "#2f7fd6", photos: [{ caption: "Badminton finals" }, { caption: "Night basketball" }, { caption: "The cheering squad" }, { caption: "Medals" }] },
-      { id: "bromo", title: "Bromo", tint: "#e86a2c", photos: [{ caption: "3 AM jeep ride" }, { caption: "Sunrise at the viewpoint" }, { caption: "The sea of sand" }, { caption: "Frozen but happy" }] },
+      {
+        id: "oweek",
+        title: "O-Week",
+        tint: "#f2a21b",
+        photos: [
+          { caption: "Registration day" },
+          { caption: "First campus tour" },
+          { caption: "Welcome dance" },
+          { caption: "Everyone's first group photo" },
+        ],
+      },
+      {
+        id: "globalnight",
+        title: "Global Night",
+        tint: "#e0457b",
+        photos: [
+          { caption: "Food booths" },
+          { caption: "Sate on the grill" },
+          { caption: "Games under the lights" },
+          { caption: "Late-night dancing" },
+        ],
+      },
+      {
+        id: "jcc",
+        title: "JCC",
+        tint: "#2f9e6a",
+        photos: [{ caption: "Ice breakers" }, { caption: "The spring pool" }, { caption: "Jamu tasting" }, { caption: "Gazebo naps" }],
+      },
+      {
+        id: "sports",
+        title: "Sports Day",
+        tint: "#2f7fd6",
+        photos: [
+          { caption: "Badminton finals" },
+          { caption: "Night basketball" },
+          { caption: "The cheering squad" },
+          { caption: "Medals" },
+        ],
+      },
+      {
+        id: "bromo",
+        title: "Bromo",
+        tint: "#e86a2c",
+        photos: [
+          { caption: "3 AM jeep ride" },
+          { caption: "Sunrise at the viewpoint" },
+          { caption: "The sea of sand" },
+          { caption: "Frozen but happy" },
+        ],
+      },
     ] as { id: string; title: string; tint: string; photos: { src?: string; caption?: string }[] }[],
   },
 

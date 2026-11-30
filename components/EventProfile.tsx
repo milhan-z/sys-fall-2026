@@ -8,16 +8,17 @@ import SaveDate from "./SaveDate";
 import SimsType from "./SimsType";
 import { useInView } from "./useInView";
 
-const DAY = 86_400_000;
+/** Calendar days between two "YYYY-MM-DD" dates. */
+const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
 
-/** How far off the party is, in words. Shown under the date. */
+/** How far off the party is, in words, counted in calendar days in Surabaya. Shown under the date. */
 function countdown(now: number) {
   const start = new Date(site.event.start).getTime();
   const end = new Date(site.event.end).getTime();
   if (now >= end) return "Thank you for coming";
-  if (now >= start) return "Happening now on the 11th floor";
-  if (jakartaNow(new Date(now)).date === jakartaNow(new Date(start)).date) return "Today, doors open at 12:30";
-  const days = Math.ceil((start - now) / DAY);
+  if (now >= start) return `Happening now on the ${site.venue.floor}`;
+  const days = daysBetween(jakartaNow(new Date(now)).date, jakartaNow(new Date(start)).date);
+  if (days <= 0) return `Today, doors open at ${site.agenda[0].start}`;
   return days === 1 ? "Tomorrow" : `In ${days} days`;
 }
 
@@ -84,7 +85,6 @@ export default function EventProfile() {
             <dd className="cell-plain">{listOf(e.traits.map((t) => t.label))}</dd>
           </div>
         </dl>
-
       </div>
     </section>
   );

@@ -20,7 +20,7 @@ export function useInView<T extends HTMLElement>(threshold = 0.18) {
           io.disconnect();
         }
       },
-      { threshold }
+      { threshold },
     );
     io.observe(el);
     return () => io.disconnect();

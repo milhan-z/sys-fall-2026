@@ -13,7 +13,6 @@ const TABS = [
   { href: "#rsvp", label: "RSVP" },
 ];
 
-
 /** A wireframe plumbob hanging from the lighting rig, like the ones above the menu stage. */
 function HangingBob({ x, drop, size, delay }: { x: string; drop: number; size: number; delay: number }) {
   return (
@@ -29,8 +28,18 @@ function HangingBob({ x, drop, size, delay }: { x: string; drop: number; size: n
 function Particles({ kind }: { kind: "confetti" | "glow" | "dust" | "sparkle" }) {
   // fixed positions so server and client render the same thing
   const spots = [
-    [6, 0.0], [17, 2.6], [28, 1.1], [39, 3.4], [51, 0.6], [62, 2.1],
-    [73, 3.9], [84, 1.5], [93, 2.9], [11, 4.6], [46, 4.2], [79, 0.3],
+    [6, 0.0],
+    [17, 2.6],
+    [28, 1.1],
+    [39, 3.4],
+    [51, 0.6],
+    [62, 2.1],
+    [73, 3.9],
+    [84, 1.5],
+    [93, 2.9],
+    [11, 4.6],
+    [46, 4.2],
+    [79, 0.3],
   ];
   return (
     <div className={`fx fx-${kind}`}>
@@ -101,7 +110,7 @@ export default function MainMenu() {
   } as React.CSSProperties;
 
   return (
-    <header className="menu" id="top" ref={root} style={theme} data-scene={s.id} data-moved="false" data-intro={intro}>
+    <header className="menu" id="top" ref={root} style={theme} data-scene={s.id} data-intro={intro}>
       <div className="scenes" aria-hidden="true">
         <div className="scene-layer is-on" data-framing="stage">
           <div className="plate">

@@ -103,10 +103,7 @@ export default function Plumbob({ size = 120, speed = 70, bob = true, className,
         const light = (upper ? 34 : 24) + lambert * (upper ? 40 : 34);
         const sat = 62 + lambert * 14;
         el.setAttribute("fill", `hsl(128 ${sat.toFixed(0)}% ${light.toFixed(1)}%)`);
-        el.setAttribute(
-          "points",
-          p.map((v) => `${(cx + v[0] * scale).toFixed(2)},${(cy - v[1] * scale).toFixed(2)}`).join(" ")
-        );
+        el.setAttribute("points", p.map((v) => `${(cx + v[0] * scale).toFixed(2)},${(cy - v[1] * scale).toFixed(2)}`).join(" "));
       });
 
       if (group.current && bob && !reduce) {

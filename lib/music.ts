@@ -1,7 +1,8 @@
 /**
  * The invitation's song, served from this site as a plain audio file.
- * Browsers only allow sound that starts inside a tap, so nothing downloads
- * until the Play tap that opens the invitation, and that same tap starts it.
+ * The file downloads while the loading screen plays (preloadMusic), so the
+ * Play tap that opens the invitation starts it straight away. Browsers only
+ * allow sound that starts inside a tap, so playing still waits for that tap.
  *
  * The music stops whenever the page is hidden (another tab, another app, the
  * phone locked) and picks up again when the guest comes back.
@@ -17,6 +18,7 @@ let state: MusicState = "idle";
 let wantPlay = false; // the guest wants sound
 let hiddenPause = false; // stopped because the page went away
 let watching = false;
+let blobUrl: string | null = null; // the whole song, once preloadMusic has it
 const listeners = new Set<Listener>();
 
 function set(s: MusicState) {
@@ -62,11 +64,44 @@ function create() {
       if (wantPlay && !document.hidden) start();
     } else set("failed");
   });
-  a.src = sources[0];
+  a.src = blobUrl ?? sources[0];
   audio = a;
 }
 
-/** Call once on mount: only listens for the page going away. Nothing downloads yet. */
+/**
+ * Downloads the song during the loading screen, reporting 0..1. Resolves
+ * either way: a failed download just means the song streams on Play instead.
+ */
+export async function preloadMusic(onProgress: (p: number) => void) {
+  if (blobUrl || audio) return onProgress(1);
+  try {
+    const src = pickSources()[0];
+    const res = await fetch(src);
+    if (!res.ok || !res.body) throw new Error(String(res.status));
+    const total = Number(res.headers.get("content-length")) || 0;
+    const reader = res.body.getReader();
+    const parts: Uint8Array[] = [];
+    let got = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      parts.push(value);
+      got += value.length;
+      if (total) onProgress(Math.min(0.99, got / total));
+    }
+    // Play may have been pressed while this was downloading; that audio keeps its stream.
+    if (!audio) {
+      // typed by extension: some servers send audio as a generic download, which Safari won't play from a blob
+      const type = src.endsWith(".m4a") ? "audio/mp4" : "audio/mpeg";
+      blobUrl = URL.createObjectURL(new Blob(parts as BlobPart[], { type }));
+    }
+  } catch {
+    /* the song streams from the server on Play */
+  }
+  onProgress(1);
+}
+
+/** Call once on mount: listens for the page going away and coming back. */
 export function loadMusic() {
   if (watching) return;
   watching = true;

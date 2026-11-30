@@ -10,11 +10,6 @@ export const UI_TYPE = {
     "w": 1436,
     "h": 100
   },
-  "upnext": {
-    "text": "Up next",
-    "w": 440,
-    "h": 100
-  },
   "venue": {
     "text": "Where to go",
     "w": 726,
@@ -33,16 +28,6 @@ export const UI_TYPE = {
   "foot": {
     "text": "Dag dag!",
     "w": 492,
-    "h": 100
-  },
-  "traits": {
-    "text": "Traits",
-    "w": 347,
-    "h": 100
-  },
-  "aspiration": {
-    "text": "Aspiration",
-    "w": 601,
     "h": 100
   },
   "maps": {
