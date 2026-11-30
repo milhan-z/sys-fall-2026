@@ -43,6 +43,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  // Some phone browsers repaint pages dark on their own. The design is light only, so opt out.
+  colorScheme: "only light",
 };
 
 // Runs before first paint so the loading screen covers the page with no flash.
