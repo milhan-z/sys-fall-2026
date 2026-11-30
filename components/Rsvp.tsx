@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { site } from "@/data/site";
 import { googleCalendarUrl, ICS_PATH } from "@/lib/calendar";
 import { cleanRsvp, validateRsvp, type RsvpErrors, type RsvpInput } from "@/lib/rsvp";
@@ -13,7 +14,9 @@ import SimsType from "./SimsType";
 import { useInView } from "./useInView";
 
 // The first question is whether they can come; the rest depends on it.
-// One screen at a time: a yes is split into short steps, a no is one screen.
+// The answer opens a dialog over the page, the way the game puts its dialogs
+// over the world. The page behind stays still, so nothing moves while typing:
+// every step sits in the same box, sized to the tallest one.
 type Going = RsvpInput["attending"] | null;
 const YES_STEPS: (keyof RsvpInput)[][] = [["name", "studyProgram"], ["buddy", "dietary"], ["memory"]];
 const NO_STEPS: (keyof RsvpInput)[][] = [["name", "studyProgram", "note"]];
@@ -51,12 +54,9 @@ export default function Rsvp() {
     try {
       const raw = localStorage.getItem(DRAFT_KEY);
       if (raw) {
-        const d = JSON.parse(raw) as { v?: Partial<RsvpInput>; step?: number; going?: Going };
+        // Only the answers come back; the dialog opens when they pick yes or no again.
+        const d = JSON.parse(raw) as { v?: Partial<RsvpInput> };
         if (d.v) setValues({ ...EMPTY, ...d.v });
-        const g = d.going === "Yes" || d.going === "No" ? d.going : null;
-        setGoing(g);
-        const max = (g === "No" ? NO_STEPS : YES_STEPS).length - 1;
-        if (g && typeof d.step === "number") setStep(Math.min(Math.max(0, d.step), max));
       }
     } catch {
       /* storage blocked or old data */
@@ -74,15 +74,14 @@ export default function Rsvp() {
     try {
       const { attending: _a, ...typed } = values;
       void _a;
-      // Nothing typed yet: keep no draft, so a guest who comes back is asked
-      // "can you come?" again instead of landing on an empty form.
+      // Nothing typed yet: keep no draft.
       const empty = Object.values(typed).every((x) => !x.trim());
-      if (empty && step === 0) localStorage.removeItem(DRAFT_KEY);
-      else localStorage.setItem(DRAFT_KEY, JSON.stringify({ v: values, step, going }));
+      if (empty) localStorage.removeItem(DRAFT_KEY);
+      else localStorage.setItem(DRAFT_KEY, JSON.stringify({ v: values }));
     } catch {
       /* storage blocked */
     }
-  }, [values, step, going]);
+  }, [values]);
 
   const choose = (g: "Yes" | "No") => {
     pop();
@@ -93,72 +92,49 @@ export default function Rsvp() {
     requestAnimationFrame(() => document.getElementById("rsvp-name")?.focus());
   };
 
-  // Phones: once the keyboard is up, move the page one time so the question
-  // and the Next button both sit above it. One move per field, no animation,
-  // and nothing listens to the page moving, so it settles and stays still.
-  const fit = useCallback(() => {
-    const vv = window.visualViewport;
-    const el = document.activeElement as HTMLElement | null;
-    const box = form.current;
-    if (!vv || !el || !box || !box.contains(el) || el.tagName !== "INPUT") return;
-    const field = el.closest(".field") ?? el;
-    const actions = box.querySelector(".dialog-actions");
-    const top = vv.offsetTop + 12;
-    const bottom = vv.offsetTop + vv.height - 12;
-    const fr = field.getBoundingClientRect();
-    const ar = actions?.getBoundingClientRect();
-    let delta = ar ? ar.bottom - bottom : 0; // bring the buttons up
-    delta = Math.min(delta, fr.top - top); // but never past the question
-    if (fr.bottom - delta > bottom) delta = fr.bottom - bottom;
-    if (fr.top - delta < top) delta = fr.top - top;
-    if (Math.abs(delta) > 24) window.scrollBy({ top: delta, behavior: "instant" as ScrollBehavior });
-  }, []);
+  const open = going !== null && !rsvpName;
+  const close = () => {
+    pop();
+    setGoing(null);
+    setStep(0);
+    setErrors({});
+    setFormError("");
+    requestAnimationFrame(() => document.querySelector<HTMLElement>(".attend")?.focus());
+  };
 
+  // While the dialog is open the page behind can't scroll or snap, and the
+  // mood badge and music button step aside.
   useEffect(() => {
-    const vv = window.visualViewport;
+    if (!open) return;
     const root = document.documentElement;
-    const box = form.current;
-    if (!box) return;
-    let settle = 0;
-    let cap = 0;
-    let armed = false;
-    const done = () => {
-      window.clearTimeout(settle);
-      window.clearTimeout(cap);
-      vv?.removeEventListener("resize", wait);
-      if (armed) fit();
-      armed = false;
-    };
-    // the keyboard grows over a few frames: act once it has stopped
-    const wait = () => {
-      window.clearTimeout(settle);
-      settle = window.setTimeout(done, 250);
-    };
-    const onIn = (e: FocusEvent) => {
-      if ((e.target as HTMLElement).tagName !== "INPUT") return;
-      root.dataset.typing = "";
-      armed = true;
-      vv?.addEventListener("resize", wait);
-      wait();
-      window.clearTimeout(cap);
-      cap = window.setTimeout(done, 900);
-    };
-    const onOut = () => {
-      window.setTimeout(() => {
-        if (!box.contains(document.activeElement)) delete root.dataset.typing;
-      }, 80);
-    };
-    box.addEventListener("focusin", onIn);
-    box.addEventListener("focusout", onOut);
+    root.dataset.dialog = "";
     return () => {
-      box.removeEventListener("focusin", onIn);
-      box.removeEventListener("focusout", onOut);
-      vv?.removeEventListener("resize", wait);
-      window.clearTimeout(settle);
-      window.clearTimeout(cap);
-      delete root.dataset.typing;
+      delete root.dataset.dialog;
     };
-  }, [fit, rsvpName]);
+  }, [open]);
+
+  // Escape closes; Tab stays inside the dialog.
+  const onLayerKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Escape") {
+      e.stopPropagation();
+      close();
+      return;
+    }
+    if (e.key !== "Tab") return;
+    const all = Array.from(e.currentTarget.querySelectorAll<HTMLElement>("button:not([disabled]), input:not([tabindex='-1'])")).filter(
+      (el) => !el.closest("[inert]"),
+    );
+    if (!all.length) return;
+    const first = all[0];
+    const lastEl = all[all.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      lastEl.focus();
+    } else if (!e.shiftKey && document.activeElement === lastEl) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
 
   // Enter on the first question of a step goes to the second, like Next on a keyboard.
   const onKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
@@ -241,7 +217,6 @@ export default function Rsvp() {
         } catch {
           /* storage blocked */
         }
-        requestAnimationFrame(() => document.getElementById("rsvp")?.scrollIntoView({ block: "start" }));
       } else if (data.errors) {
         // The server checks again; show its first complaint on the step that holds that question.
         const errs = data.errors as RsvpErrors;
@@ -354,7 +329,7 @@ export default function Rsvp() {
             </div>
           </div>
         ) : (
-          <form className="dialog slide from-below" ref={form} onSubmit={submit} onKeyDown={onKeyDown} noValidate>
+          <div className="dialog slide from-below">
             <div className="dialog-head">
               <span className="portrait" aria-hidden="true">
                 <Plumbob size={20} speed={90} bob={false} />
@@ -363,177 +338,212 @@ export default function Rsvp() {
                 <h2 id="rsvp-title" className="dialog-title">
                   <SimsType k="rsvp" />
                 </h2>
-                <p className="dialog-text">
-                  {going === "No"
-                    ? "No worries. Leave your name so we know, and a note for the batch if you like."
-                    : going === "Yes"
-                      ? "Tell us who's coming so we can save you a seat and a plate."
-                      : `Can you make it on ${site.event.dateLabel.replace(" 2026", "")}?`}
-                </p>
+                <p className="dialog-text">Can you make it on {site.event.dateLabel.replace(" 2026", "")}?</p>
               </div>
             </div>
-
-            {going === null && (
-              <div className="attend-pick" role="group" aria-label="Can you come?">
-                <button type="button" className="attend press" onClick={() => choose("Yes")}>
-                  <b>Yes, I&apos;ll be there</b>
-                  <small>Three short steps</small>
-                </button>
-                <button type="button" className="attend is-no press" onClick={() => choose("No")}>
-                  <b>I can&apos;t make it</b>
-                  <small>Just your name</small>
-                </button>
-              </div>
-            )}
-
-            {going === "Yes" && (
-              <ol className="steps" aria-label="Steps">
-                {STEPS.map((_, i) => (
-                  <li key={i} data-state={i < step ? "done" : i === step ? "now" : "next"} aria-current={i === step ? "step" : undefined}>
-                    <span className="sr-only">
-                      Step {i + 1} of {STEPS.length}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            )}
-
-            <div className="form" data-step={step} hidden={going === null}>
-              <div className="form-step" hidden={step !== 0}>
-                <Field id="name" label={f.name} error={errors.name}>
-                  <input
-                    id="rsvp-name"
-                    enterKeyHint="next"
-                    autoCapitalize="words"
-                    className="input"
-                    autoComplete="name"
-                    value={values.name}
-                    onChange={update("name")}
-                    aria-invalid={!!errors.name}
-                    aria-describedby={errors.name ? "rsvp-name-err" : undefined}
-                  />
-                </Field>
-                <Field id="studyProgram" label={f.studyProgram} error={errors.studyProgram}>
-                  <input
-                    id="rsvp-studyProgram"
-                    enterKeyHint="next"
-                    className="input"
-                    placeholder="Informatics"
-                    value={values.studyProgram}
-                    onChange={update("studyProgram")}
-                    aria-invalid={!!errors.studyProgram}
-                    aria-describedby={errors.studyProgram ? "rsvp-studyProgram-err" : undefined}
-                  />
-                </Field>
-                {going === "No" && (
-                  <Field id="note" label="A note for the batch (optional)" error={errors.note}>
-                    <input
-                      id="rsvp-note"
-                      enterKeyHint="send"
-                      className="input"
-                      placeholder="Good luck on your next chapter"
-                      value={values.note}
-                      onChange={update("note")}
-                      aria-invalid={!!errors.note}
-                      aria-describedby={errors.note ? "rsvp-note-err" : undefined}
-                    />
-                  </Field>
-                )}
-              </div>
-              <div className="form-step" hidden={step !== 1}>
-                <Field id="buddy" label={f.buddy} hint={f.buddyHint} error={errors.buddy}>
-                  <input
-                    id="rsvp-buddy"
-                    enterKeyHint="next"
-                    autoCapitalize="words"
-                    className="input"
-                    value={values.buddy}
-                    onChange={update("buddy")}
-                    aria-invalid={!!errors.buddy}
-                    aria-describedby={`rsvp-buddy-hint${errors.buddy ? " rsvp-buddy-err" : ""}`}
-                  />
-                </Field>
-                <Field id="dietary" label={`${f.dietary} (optional)`} hint={f.dietaryHint} error={errors.dietary}>
-                  <input
-                    id="rsvp-dietary"
-                    enterKeyHint="next"
-                    className="input"
-                    placeholder="Vegetarian, no seafood"
-                    value={values.dietary}
-                    onChange={update("dietary")}
-                    aria-invalid={!!errors.dietary}
-                    aria-describedby={`rsvp-dietary-hint${errors.dietary ? " rsvp-dietary-err" : ""}`}
-                  />
-                </Field>
-              </div>
-              <div className="form-step" hidden={step !== 2}>
-                <Field id="memory" label={`${f.memory} (optional)`} hint={f.memoryHint} error={errors.memory}>
-                  <input
-                    id="rsvp-memory"
-                    enterKeyHint="send"
-                    className="input"
-                    type="url"
-                    inputMode="url"
-                    placeholder="https://drive.google.com/..."
-                    value={values.memory}
-                    onChange={update("memory")}
-                    aria-invalid={!!errors.memory}
-                    aria-describedby={`rsvp-memory-hint${errors.memory ? " rsvp-memory-err" : ""}`}
-                  />
-                </Field>
-              </div>
-
-              <div className="trap" aria-hidden="true">
-                <label htmlFor="rsvp-website">Website</label>
-                <input id="rsvp-website" name="website" tabIndex={-1} autoComplete="off" />
-              </div>
-
-              {formError && (
-                <p className="form-error" role="alert">
-                  {formError}
-                </p>
-              )}
+            <div className="attend-pick" role="group" aria-label="Can you come?">
+              <button type="button" className="attend press" aria-haspopup="dialog" onClick={() => choose("Yes")}>
+                <b>Yes, I&apos;ll be there</b>
+                <small>Three short steps</small>
+              </button>
+              <button type="button" className="attend is-no press" aria-haspopup="dialog" onClick={() => choose("No")}>
+                <b>I can&apos;t make it</b>
+                <small>Just your name</small>
+              </button>
             </div>
-            <div className="dialog-actions" data-pick={going === null || undefined}>
-              {going !== null ? (
-                <button
-                  type="button"
-                  className="chip press"
-                  onClick={() => {
-                    pop();
-                    setErrors({});
-                    setFormError("");
-                    if (step > 0) setStep((n) => n - 1);
-                    else setGoing(null);
-                  }}
-                >
-                  <SimsType k="back" />
-                </button>
-              ) : (
-                <p className="deadline">{site.rsvp.deadlineLabel}</p>
-              )}
-              {/* Separate keys, so React swaps the element instead of flipping its type to submit mid-click,
-                  which would send the form from the step before the last. */}
-              {going === null ? null : !last ? (
-                <button key="next" className="send" type="button" onClick={next}>
-                  <SimsType k="next" />
-                  <span className="round is-go press" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M9.3 5.3 7.9 6.7 13.2 12l-5.3 5.3 1.4 1.4L16 12z" />
-                    </svg>
-                  </span>
-                </button>
-              ) : (
-                <button key="send" className="send" type="submit" disabled={sending}>
-                  <SimsType k={sending ? "sending" : "send"} />
-                  <span className={`round is-go press`} aria-hidden="true">
-                    {sending ? <span className="spinner" /> : <Glyph name="check" />}
-                  </span>
-                </button>
-              )}
+            <div className="dialog-actions" data-pick>
+              <p className="deadline">{site.rsvp.deadlineLabel}</p>
             </div>
-          </form>
+          </div>
         )}
+        {open &&
+          createPortal(
+            <div className="rsvp-layer" onKeyDown={onLayerKey}>
+              <form
+                className="dialog rsvp-sheet"
+                ref={form}
+                onSubmit={submit}
+                onKeyDown={onKeyDown}
+                noValidate
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="rsvp-sheet-title"
+              >
+                <div className="dialog-head">
+                  <span className="portrait" aria-hidden="true">
+                    <Plumbob size={20} speed={90} bob={false} />
+                  </span>
+                  <div>
+                    <h2 id="rsvp-sheet-title" className="dialog-title">
+                      {going === "No" ? "You can't make it" : "You're coming"}
+                    </h2>
+                    <p className="dialog-text">
+                      {going === "No"
+                        ? "Leave your name so we know, and a note for the batch if you like."
+                        : "Tell us who's coming so we can save you a seat and a plate."}
+                    </p>
+                  </div>
+                  <button type="button" className="sheet-close press" aria-label="Close" onClick={close}>
+                    <Glyph name="close" />
+                  </button>
+                </div>
+
+                {going === "Yes" && (
+                  <ol className="steps" aria-label="Steps">
+                    {STEPS.map((_, i) => (
+                      <li
+                        key={i}
+                        data-state={i < step ? "done" : i === step ? "now" : "next"}
+                        aria-current={i === step ? "step" : undefined}
+                      >
+                        <span className="sr-only">
+                          Step {i + 1} of {STEPS.length}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+
+                <div className="form" data-step={step}>
+                  <div className="form-stack">
+                    <div className="form-step" data-on={step === 0} inert={step !== 0} aria-hidden={step !== 0}>
+                      <Field id="name" label={f.name} error={errors.name}>
+                        <input
+                          id="rsvp-name"
+                          enterKeyHint="next"
+                          autoCapitalize="words"
+                          className="input"
+                          autoComplete="name"
+                          value={values.name}
+                          onChange={update("name")}
+                          aria-invalid={!!errors.name}
+                          aria-describedby={errors.name ? "rsvp-name-err" : undefined}
+                        />
+                      </Field>
+                      <Field id="studyProgram" label={f.studyProgram} error={errors.studyProgram}>
+                        <input
+                          id="rsvp-studyProgram"
+                          enterKeyHint="next"
+                          className="input"
+                          placeholder="Informatics"
+                          value={values.studyProgram}
+                          onChange={update("studyProgram")}
+                          aria-invalid={!!errors.studyProgram}
+                          aria-describedby={errors.studyProgram ? "rsvp-studyProgram-err" : undefined}
+                        />
+                      </Field>
+                      {going === "No" && (
+                        <Field id="note" label="A note for the batch (optional)" error={errors.note}>
+                          <input
+                            id="rsvp-note"
+                            enterKeyHint="send"
+                            className="input"
+                            placeholder="Good luck on your next chapter"
+                            value={values.note}
+                            onChange={update("note")}
+                            aria-invalid={!!errors.note}
+                            aria-describedby={errors.note ? "rsvp-note-err" : undefined}
+                          />
+                        </Field>
+                      )}
+                    </div>
+                    {going === "Yes" && (
+                      <>
+                        <div className="form-step" data-on={step === 1} inert={step !== 1} aria-hidden={step !== 1}>
+                          <Field id="buddy" label={f.buddy} hint={f.buddyHint} error={errors.buddy}>
+                            <input
+                              id="rsvp-buddy"
+                              enterKeyHint="next"
+                              autoCapitalize="words"
+                              className="input"
+                              value={values.buddy}
+                              onChange={update("buddy")}
+                              aria-invalid={!!errors.buddy}
+                              aria-describedby={`rsvp-buddy-hint${errors.buddy ? " rsvp-buddy-err" : ""}`}
+                            />
+                          </Field>
+                          <Field id="dietary" label={`${f.dietary} (optional)`} hint={f.dietaryHint} error={errors.dietary}>
+                            <input
+                              id="rsvp-dietary"
+                              enterKeyHint="next"
+                              className="input"
+                              placeholder="Vegetarian, no seafood"
+                              value={values.dietary}
+                              onChange={update("dietary")}
+                              aria-invalid={!!errors.dietary}
+                              aria-describedby={`rsvp-dietary-hint${errors.dietary ? " rsvp-dietary-err" : ""}`}
+                            />
+                          </Field>
+                        </div>
+                        <div className="form-step" data-on={step === 2} inert={step !== 2} aria-hidden={step !== 2}>
+                          <Field id="memory" label={`${f.memory} (optional)`} hint={f.memoryHint} error={errors.memory}>
+                            <input
+                              id="rsvp-memory"
+                              enterKeyHint="send"
+                              className="input"
+                              type="url"
+                              inputMode="url"
+                              placeholder="https://drive.google.com/..."
+                              value={values.memory}
+                              onChange={update("memory")}
+                              aria-invalid={!!errors.memory}
+                              aria-describedby={`rsvp-memory-hint${errors.memory ? " rsvp-memory-err" : ""}`}
+                            />
+                          </Field>
+                        </div>
+                      </>
+                    )}
+                  </div>
+
+                  <div className="trap" aria-hidden="true">
+                    <label htmlFor="rsvp-website">Website</label>
+                    <input id="rsvp-website" name="website" tabIndex={-1} autoComplete="off" />
+                  </div>
+
+                  {formError && (
+                    <p className="form-error" role="alert">
+                      {formError}
+                    </p>
+                  )}
+                </div>
+                <div className="dialog-actions">
+                  <button
+                    type="button"
+                    className="chip press"
+                    onClick={() => {
+                      if (step === 0) return close();
+                      pop();
+                      setErrors({});
+                      setFormError("");
+                      setStep((n) => n - 1);
+                    }}
+                  >
+                    <SimsType k="back" />
+                  </button>
+                  {/* Separate keys, so React swaps the element instead of flipping its type to
+                      submit mid-click, which would send the form from the step before the last. */}
+                  {!last ? (
+                    <button key="next" className="send" type="button" onClick={next}>
+                      <SimsType k="next" />
+                      <span className="round is-go press" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M9.3 5.3 7.9 6.7 13.2 12l-5.3 5.3 1.4 1.4L16 12z" />
+                        </svg>
+                      </span>
+                    </button>
+                  ) : (
+                    <button key="send" className="send" type="submit" disabled={sending}>
+                      <SimsType k={sending ? "sending" : "send"} />
+                      <span className={`round is-go press`} aria-hidden="true">
+                        {sending ? <span className="spinner" /> : <Glyph name="check" />}
+                      </span>
+                    </button>
+                  )}
+                </div>
+              </form>
+            </div>,
+            document.body,
+          )}
       </div>
     </section>
   );

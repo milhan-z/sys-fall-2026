@@ -505,7 +505,8 @@ body {
   inset: 0 0 auto;
   height: 14px;
   z-index: -1;
-  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0 2px, transparent 2px 22px),
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0 2px, transparent 2px 22px),
     linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.05));
   border-bottom: 1px solid rgba(255, 255, 255, 0.2);
 }
@@ -661,7 +662,8 @@ body {
   position: absolute;
   inset: 0;
   isolation: isolate;
-  background: radial-gradient(60% 34% at 50% 70%, rgba(132, 98, 255, 0.55), transparent 70%),
+  background:
+    radial-gradient(60% 34% at 50% 70%, rgba(132, 98, 255, 0.55), transparent 70%),
     linear-gradient(180deg, var(--stage-top) 0%, var(--stage-mid) 52%, var(--stage-floor) 100%);
 }
 .stage-plate .ring {
@@ -858,7 +860,8 @@ html.booting .chars {
 .scene-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(10, 6, 40, 0.55) 0%, rgba(10, 6, 40, 0.12) 30%, transparent 46%),
+  background:
+    linear-gradient(180deg, rgba(10, 6, 40, 0.55) 0%, rgba(10, 6, 40, 0.12) 30%, transparent 46%),
     linear-gradient(0deg, rgba(10, 6, 40, 0.88) 0%, rgba(10, 6, 40, 0.5) 24%, transparent 44%);
   transition: opacity 900ms ease;
 }
@@ -1200,7 +1203,8 @@ html.booting .menu .enter {
 /* ── 2. Event profile, as Create a Sim ─────────────────────────────────── */
 .cas {
   color: #fff;
-  background: radial-gradient(70% 55% at 30% 35%, rgba(120, 200, 255, 0.45), transparent 70%),
+  background:
+    radial-gradient(70% 55% at 30% 35%, rgba(120, 200, 255, 0.45), transparent 70%),
     radial-gradient(120% 90% at 50% 100%, var(--cas-teal) 0%, transparent 70%),
     linear-gradient(160deg, #2763c0 0%, var(--cas-blue) 45%, #23a1a0 100%);
 }
@@ -1389,8 +1393,8 @@ html.booting .menu .enter {
 /* ── Memories ──────────────────────────────────────────────────────────── */
 .gallery {
   color: #fff;
-  background: radial-gradient(60% 40% at 80% 10%, rgba(255, 190, 90, 0.35), transparent 70%),
-    linear-gradient(180deg, #3a2a8c 0%, #26206e 100%);
+  background:
+    radial-gradient(60% 40% at 80% 10%, rgba(255, 190, 90, 0.35), transparent 70%), linear-gradient(180deg, #3a2a8c 0%, #26206e 100%);
   min-height: auto;
 }
 .gallery-lede {
@@ -1519,8 +1523,8 @@ html.booting .menu .enter {
 .snap-empty {
   display: grid;
   place-items: center;
-  background: repeating-linear-gradient(135deg, transparent 0 10px, rgba(255, 255, 255, 0.35) 10px 20px),
-    color-mix(in srgb, var(--tint) 22%, #f4f1fb);
+  background:
+    repeating-linear-gradient(135deg, transparent 0 10px, rgba(255, 255, 255, 0.35) 10px 20px), color-mix(in srgb, var(--tint) 22%, #f4f1fb);
 }
 .snap-empty svg {
   width: 24px;
@@ -1681,8 +1685,8 @@ html.has-modal body {
 /* ── 5. RSVP, as a game dialog ─────────────────────────────────────────── */
 .rsvp {
   color: #fff;
-  background: radial-gradient(80% 50% at 50% 0%, rgba(120, 200, 255, 0.35), transparent 70%),
-    linear-gradient(180deg, #1d5fc0 0%, #0f3f8f 100%);
+  background:
+    radial-gradient(80% 50% at 50% 0%, rgba(120, 200, 255, 0.35), transparent 70%), linear-gradient(180deg, #1d5fc0 0%, #0f3f8f 100%);
 }
 .dialog {
   position: relative;
@@ -1914,7 +1918,6 @@ html.has-modal body {
     opacity 300ms;
 }
 html.booting .hud,
-html[data-typing] .hud,
 .hud[data-hidden="true"] {
   transform: translateY(110%);
   opacity: 0;
@@ -2712,13 +2715,6 @@ html {
   margin-inline: auto;
 }
 
-/* While the keyboard is up, the page scrolls freely so the question and the
-   Next button can sit above it; snapping comes back once typing stops. */
-html[data-typing] {
-  scroll-snap-type: none;
-  scroll-behavior: auto;
-}
-
 /* ── Music button on the menu, loose snapping, RSVP yes or no ─────────── */
 
 /* On the main menu, when the browser held the music back, the music button
@@ -2747,7 +2743,7 @@ html[data-typing] {
 
 /* A screen taller than the window (large text, landscape phone) would trap
    its bottom under mandatory snapping, so snapping turns gentle there. */
-html[data-snap="loose"]:not([data-typing]) {
+html[data-snap="loose"] {
   scroll-snap-type: y proximity;
 }
 html[data-snap="loose"] :is(.menu, .scene) {
@@ -3293,5 +3289,132 @@ html {
   }
   .plan-foot {
     padding-block: 8px;
+  }
+}
+
+/* RSVP dialog. Picking yes or no opens the form over the page, the way the
+   game opens its dialogs over the world. The page behind is held still, so
+   snapping and the keyboard can't move anything. On a phone the dialog sits
+   near the top, where the keyboard never reaches; on a laptop it's centred.
+   Every step shares one grid cell, so the box is as tall as the tallest step
+   and Next never changes its height. */
+html[data-dialog] {
+  overflow: hidden;
+  scroll-snap-type: none;
+}
+html[data-dialog] .hud {
+  transform: translateY(110%);
+  opacity: 0;
+}
+.rsvp-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  align-items: start;
+  justify-items: center;
+  padding: max(14px, env(safe-area-inset-top)) 12px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: rgba(6, 22, 58, 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: layer-in 180ms ease-out both;
+}
+@media (min-height: 700px) and (min-width: 640px) {
+  .rsvp-layer {
+    align-items: center;
+  }
+}
+@keyframes layer-in {
+  from {
+    opacity: 0;
+  }
+}
+.rsvp-sheet {
+  animation: sheet-in 220ms var(--ease-out) both;
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.rsvp-sheet .dialog-head {
+  position: relative;
+  padding-right: 56px;
+}
+.sheet-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.sheet-close svg {
+  width: 20px;
+  height: 20px;
+}
+.sheet-close:hover {
+  background: var(--panel-tint);
+  color: var(--ink);
+}
+.sheet-close:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 1px;
+}
+.form-stack {
+  display: grid;
+}
+.form-stack > .form-step {
+  grid-area: 1 / 1;
+  align-content: start;
+  gap: 4px;
+  transition:
+    opacity 160ms ease-out,
+    transform 160ms ease-out;
+}
+.form-stack > .form-step[data-on="false"] {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(10px);
+}
+/* Each field keeps a line for its error, so a message never pushes the buttons. */
+.rsvp-sheet .field {
+  position: relative;
+  padding-bottom: 20px;
+}
+.rsvp-sheet .field-error {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.rsvp-sheet .form {
+  gap: 8px;
+  padding-bottom: 0;
+}
+.rsvp-sheet .dialog-actions {
+  padding-top: 6px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rsvp-layer,
+  .rsvp-sheet {
+    animation: none;
+  }
+  .form-stack > .form-step {
+    transition: none;
+    transform: none;
   }
 }
