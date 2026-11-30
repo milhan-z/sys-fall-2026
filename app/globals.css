@@ -3808,3 +3808,37 @@ html {
   font-size: 0.78rem;
   color: var(--ink-soft);
 }
+
+/* Short laptop windows (about 650 to 820px tall). The menu and the rundown
+   ran a few pixels taller than the window, which switched the whole page to
+   gentle snapping, so a scroll could stop halfway between two screens. Here
+   both fit again. From 1024px wide the HUD sits beside the rundown card,
+   not under it, so the card can use the space the HUD keeps free on phones. */
+@media (min-width: 1024px) {
+  .live {
+    padding-bottom: 28px;
+  }
+}
+@media (min-width: 900px) and (max-height: 820px) {
+  .menu-gap {
+    min-height: 22svh;
+  }
+  .live {
+    gap: 10px;
+  }
+  .plan-head {
+    padding-block: 9px;
+  }
+  .plan-part h3 {
+    padding-top: 7px;
+  }
+  .plan-part ol {
+    padding-bottom: 4px;
+  }
+  .plan-part li {
+    padding-block: 4px;
+  }
+  .plan-foot {
+    padding-block: 8px;
+  }
+}

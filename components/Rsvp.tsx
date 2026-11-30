@@ -79,8 +79,10 @@ export default function Rsvp() {
     try {
       const { attending: _a, ...typed } = values;
       void _a;
+      // Nothing typed yet: keep no draft, so a guest who comes back is asked
+      // "can you come?" again instead of landing on an empty form.
       const empty = Object.values(typed).every((x) => !x.trim());
-      if (empty && step === 0 && !going) localStorage.removeItem(DRAFT_KEY);
+      if (empty && step === 0) localStorage.removeItem(DRAFT_KEY);
       else localStorage.setItem(DRAFT_KEY, JSON.stringify({ v: values, step, going }));
     } catch {
       /* storage blocked */
