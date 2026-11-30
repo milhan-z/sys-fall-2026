@@ -95,7 +95,9 @@ export default function Agenda() {
                   const st = stateOf(a, phase, now);
                   return (
                     <li key={a.start} data-state={st} aria-current={st === "now" ? "time" : undefined}>
-                      <time>{a.start}</time>
+                      <time aria-label={`${a.start} to ${a.end}`}>
+                        {a.start}–{a.end}
+                      </time>
                       <span className="plan-what">
                         <b>{a.title}</b>
                         {a.note && <small>{a.note}</small>}
