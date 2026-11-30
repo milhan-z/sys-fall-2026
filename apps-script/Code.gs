@@ -1,29 +1,18 @@
 /**
- * See You Soon Fall 2026: RSVP receiver.
+ * See You Soon Fall 2026: RSVP receiver for the admin's sheet.
  *
- * Paste this into the response sheet (Extensions > Apps Script), then
+ * Paste into the sheet (Extensions > Apps Script), then
  * Deploy > New deployment > Web app, Execute as: Me, Who has access: Anyone.
  *
- * It does not change the sheet's columns. It reads the header row and puts
- * each answer under the column whose title matches, so the admin's sheet
- * works as it is. Columns it can't match are left empty.
+ * Columns in "Form responses 1" (table Form_Responses):
+ * A Timestamp | B Name | C Study Program | D Buddy GE | E Dietary
+ * F Memory wall link | G Attending | H Note
  */
 
-// Leave empty to use the first tab, or set the tab name, for example 'RSVP'.
-var SHEET_NAME = '';
+var SHEET_NAME = 'Form responses 1';
 
-// Words that identify each column, checked against the header text (lower case).
-var COLUMNS = [
-  { key: 'submittedAt', words: ['timestamp', 'waktu', 'submitted'] },
-  { key: 'attending', words: ['attend', 'coming', 'hadir', 'datang'] },
-  { key: 'buddy', words: ['buddy'] },
-  { key: 'dietary', words: ['dietary', 'diet', 'food', 'makan'] },
-  { key: 'memory', words: ['memory', 'photo', 'foto', 'drive'] },
-  { key: 'studyProgram', words: ['study', 'program', 'prodi', 'department', 'major'] },
-  { key: 'note', words: ['message', 'note', 'pesan', 'catatan'] },
-  { key: 'submissionId', words: ['submission id', 'submission'] },
-  { key: 'name', words: ['name', 'nama'] },
-];
+// Order of the columns, A to H.
+var ORDER = ['submittedAt', 'name', 'studyProgram', 'buddy', 'dietary', 'memory', 'attending', 'note'];
 
 function doPost(e) {
   var lock = LockService.getScriptLock();
@@ -32,29 +21,14 @@ function doPost(e) {
     var data = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (!data.name) return json_({ ok: false, error: 'Missing name' });
 
-    var sheet = sheet_();
-    var lastCol = Math.max(sheet.getLastColumn(), 1);
-    var headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
-    var row = headers.map(function () { return ''; });
-    var used = {};
-
-    headers.forEach(function (h, i) {
-      var text = String(h || '').toLowerCase();
-      if (!text) return;
-      for (var c = 0; c < COLUMNS.length; c++) {
-        var col = COLUMNS[c];
-        if (used[col.key]) continue;
-        var hit = col.words.some(function (w) { return text.indexOf(w) !== -1; });
-        if (hit) {
-          used[col.key] = true;
-          row[i] = col.key === 'submittedAt' ? new Date() : clean_(data[col.key]);
-          break;
-        }
-      }
+    var row = ORDER.map(function (key) {
+      return key === 'submittedAt' ? new Date() : clean_(data[key]);
     });
 
-    if (!used.name) return json_({ ok: false, error: 'No "Name" column found in row 1' });
-    sheet.appendRow(row);
+    var sheet = sheet_();
+    var next = lastRow_(sheet) + 1;
+    if (next > sheet.getMaxRows()) sheet.insertRowAfter(sheet.getMaxRows());
+    sheet.getRange(next, 1, 1, row.length).setValues([row]);
     return json_({ ok: true });
   } catch (err) {
     return json_({ ok: false, error: String(err) });
@@ -63,14 +37,23 @@ function doPost(e) {
   }
 }
 
-// Open the web app URL in a browser to check it's live.
+// Open the /exec URL in a browser to check it's live.
 function doGet() {
   return json_({ ok: true, sheet: sheet_().getName() });
 }
 
 function sheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  return (SHEET_NAME && ss.getSheetByName(SHEET_NAME)) || ss.getSheets()[0];
+  return ss.getSheetByName(SHEET_NAME) || ss.getSheets()[0];
+}
+
+// Last row with a name in column B, so empty table rows get filled first.
+function lastRow_(sheet) {
+  var values = sheet.getRange(1, 2, sheet.getMaxRows(), 1).getValues();
+  for (var i = values.length - 1; i >= 0; i--) {
+    if (String(values[i][0]).trim() !== '') return i + 1;
+  }
+  return 1;
 }
 
 // Stops a cell from being read as a formula.
