@@ -235,7 +235,7 @@ export const site = {
         tint: "#f2a21b",
         cover: "/images/gallery/oweek/cover.webp",
         coverPos: "40% 55%",
-        photos: [1, 2, 3, 4].map((n) => ({ src: `/images/gallery/oweek/0${n}.webp` })),
+        photos: [1, 2, 3, 4, 5, 6].map((n) => ({ src: `/images/gallery/oweek/0${n}.webp` })),
       },
       {
         id: "globalnight",
@@ -243,7 +243,13 @@ export const site = {
         tint: "#e0457b",
         cover: "/images/gallery/globalnight/cover.webp",
         coverPos: "80% 50%",
-        photos: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ src: `/images/gallery/globalnight/0${n}.webp` })),
+        photos: [
+          { src: "/images/gallery/globalnight/01.webp", caption: "Say Cheeeese!" },
+          { src: "/images/gallery/globalnight/02.webp", caption: "Sate night!" },
+          { src: "/images/gallery/globalnight/03.webp", caption: "Spooky Duo" },
+          ...[4, 5, 6, 7].map((n) => ({ src: `/images/gallery/globalnight/0${n}.webp` })),
+          { src: "/images/gallery/globalnight/08.webp", caption: "Yum :)" },
+        ],
       },
       {
         id: "jcc",
@@ -256,36 +262,32 @@ export const site = {
           { src: "/images/gallery/jcc/03.webp", caption: "The Perfect Summer" },
           { src: "/images/gallery/jcc/02.webp", caption: "Traditional Cakes" },
           { src: "/images/gallery/jcc/04.webp", caption: "Bonfire Night!" },
+          { src: "/images/gallery/jcc/05.webp" },
+          { src: "/images/gallery/jcc/06.webp" },
         ],
       },
       {
         id: "sports",
         title: "Sports Day",
         tint: "#2f7fd6",
-        photos: [
-          { caption: "Badminton finals" },
-          { caption: "Night basketball" },
-          { caption: "The cheering squad" },
-          { caption: "Medals" },
-        ],
+        cover: "/images/gallery/sports/cover.webp",
+        coverPos: "50% 60%",
+        photos: [1, 2, 3, 4, 5, 6].map((n) => ({ src: `/images/gallery/sports/0${n}.webp` })),
       },
       {
         id: "bromo",
         title: "Bromo",
         tint: "#e86a2c",
-        photos: [
-          { caption: "3 AM jeep ride" },
-          { caption: "Sunrise at the viewpoint" },
-          { caption: "The sea of sand" },
-          { caption: "Frozen but happy" },
-        ],
+        cover: "/images/gallery/bromo/cover.webp",
+        coverPos: "35% 55%",
+        photos: [1, 2, 3, 4, 5, 6, 7].map((n) => ({ src: `/images/gallery/bromo/0${n}.webp` })),
       },
     ] as { id: string; title: string; tint: string; cover?: string; coverPos?: string; photos: { src?: string; caption?: string }[] }[],
   },
 
   rsvp: {
-    deadlineLabel: "Reply by Wednesday, 16 December", // MOCK
-    deadlineShort: "Reply by 16 December", // the mood badge, before they answer
+    deadlineLabel: "Reply by Sunday, 13 December",
+    deadlineShort: "Reply by 13 December", // the mood badge, before they answer
     fields: {
       name: "Full name",
       studyProgram: "Study program",
