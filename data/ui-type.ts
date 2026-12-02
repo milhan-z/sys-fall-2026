@@ -35,11 +35,6 @@ export const UI_TYPE = {
     "w": 1231,
     "h": 100
   },
-  "photo": {
-    "text": "Send a photo with your RSVP",
-    "w": 1699,
-    "h": 100
-  },
   "oweek": {
     "text": "O-Week",
     "w": 420,

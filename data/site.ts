@@ -178,6 +178,11 @@ export const site = {
     dresscode: {
       title: "Main Character Energy",
       note: "Dresses, suits, traditional wear, or anything that makes you feel like the main character!",
+      // Outfit ideas for the "Ideas" pop-up. Drop each picture in
+      // public/images/dresscode/ and point an entry at it, for example
+      // { src: "/images/dresscode/01.webp", caption: "Batik and a blazer" }.
+      // An entry without src shows as an empty frame; add or remove entries freely.
+      ideas: [{}, {}, {}, {}, {}, {}] as { src?: string; caption?: string }[],
     },
     aspiration: "Send off the Fall 2026 students properly",
     traits: [
@@ -190,7 +195,7 @@ export const site = {
 
   agenda: [
     // From the committee's master sheet (Rundown tab), with Mas Haris's notes.
-    { start: "12:30", end: "13:00", part: "Arriving", title: "Registration", note: "Grab your name tag on the 11th floor" },
+    { start: "12:30", end: "13:00", part: "Arriving", title: "Registration", note: "Drop your gift for the exchange at the admin table" },
     { start: "13:00", end: "13:15", part: "Arriving", title: "Band performance" },
     { start: "13:15", end: "13:25", part: "The programme", title: "Opening" },
     { start: "13:25", end: "13:35", part: "The programme", title: "Farewell remark from ITS Global Engagement" },

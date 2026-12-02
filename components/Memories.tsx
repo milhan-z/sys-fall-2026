@@ -189,10 +189,6 @@ export default function Memories() {
             </svg>
           </button>
         </div>
-
-        <a className="slant gallery-cta" href="#rsvp" onClick={() => pop("confirm")}>
-          <SimsType k="photo" />
-        </a>
       </div>
 
       <dialog

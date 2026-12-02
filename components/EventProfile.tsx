@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { site } from "@/data/site";
 import { jakartaNow } from "@/lib/calendar";
+import DressIdeas from "./DressIdeas";
 import Plumbob from "./Plumbob";
 import SaveDate from "./SaveDate";
 import SimsType from "./SimsType";
@@ -69,9 +70,12 @@ export default function EventProfile() {
           </div>
           <div className="cell is-wide">
             <dt>Dress code</dt>
-            <dd>
-              {e.dresscode.title}
-              <small className="cell-note">{e.dresscode.note}</small>
+            <dd className="cell-row">
+              <span>
+                {e.dresscode.title}
+                <small className="cell-note">{e.dresscode.note}</small>
+              </span>
+              <DressIdeas />
             </dd>
           </div>
           <div className="cell is-wide">
