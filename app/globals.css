@@ -1448,11 +1448,15 @@ html.booting .menu .enter {
   background: radial-gradient(70% 50% at 50% 30%, color-mix(in srgb, var(--tint) 55%, #fff), transparent), var(--tint);
 }
 .album-bg,
-.album-chars {
+.album-chars,
+.album-photo {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+}
+.album-photo {
+  object-fit: cover;
 }
 .album-bg {
   object-fit: cover;
@@ -3039,7 +3043,8 @@ html {
 /* Details is one panel of facts. The countdown sits under the date
    as plain words, and the program is one line, instead of a need bar, an
    aspiration and trait chips that read as decoration. */
-.cell-when {
+.cell-when,
+.cell-note {
   display: block;
   margin-top: 3px;
   font-size: 0.8rem;

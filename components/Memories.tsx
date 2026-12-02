@@ -9,7 +9,7 @@ import { useInView } from "./useInView";
 
 type Album = (typeof site.memories.albums)[number];
 
-/** The album's cover borrows the flashback slide's art: the plate, with the Sims on top. */
+/** An album without a cover photo borrows the flashback slide's art: the plate, with the Sims on top. */
 function coverFor(id: string) {
   const s = site.slides.find((sl) => sl.id === id);
   return { bg: s?.bg ?? null, chars: s?.chars ?? null };
@@ -131,13 +131,27 @@ export default function Memories() {
                 aria-label={`${a.title} album, ${i + 1} of ${albums.length}${filled ? `, ${filled} photos` : ""}`}
               >
                 <span className="album-cover" aria-hidden="true">
-                  {c.bg && (
+                  {a.cover ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img className="album-bg" src={c.bg.replace(/\.webp$/, "-card.webp")} alt="" loading="lazy" decoding="async" />
-                  )}
-                  {c.chars && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img className="album-chars" src={c.chars} alt="" loading="lazy" decoding="async" />
+                    <img
+                      className="album-photo"
+                      src={a.cover}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      style={{ objectPosition: a.coverPos }}
+                    />
+                  ) : (
+                    <>
+                      {c.bg && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img className="album-bg" src={c.bg.replace(/\.webp$/, "-card.webp")} alt="" loading="lazy" decoding="async" />
+                      )}
+                      {c.chars && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img className="album-chars" src={c.chars} alt="" loading="lazy" decoding="async" />
+                      )}
+                    </>
                   )}
                 </span>
                 <span className="album-body">
@@ -212,7 +226,7 @@ export default function Memories() {
                       aria-label={`Open photo: ${p.caption ?? `${i + 1} of ${open.photos.length}`}`}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={p.src} alt="" loading="lazy" />
+                      <img src={p.src.replace(/\.webp$/, "-sm.webp")} alt="" loading="lazy" />
                     </button>
                   ) : (
                     <span className="snap-empty" aria-hidden="true">

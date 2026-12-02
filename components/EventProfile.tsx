@@ -63,13 +63,16 @@ export default function EventProfile() {
               <SaveDate />
             </dd>
           </div>
-          <div className="cell">
+          <div className="cell is-wide">
             <dt>Time, WIB (UTC+7)</dt>
             <dd>{e.timeLabel.replace(" WIB", "")}</dd>
           </div>
-          <div className="cell">
+          <div className="cell is-wide">
             <dt>Dress code</dt>
-            <dd>{e.dresscode}</dd>
+            <dd>
+              {e.dresscode.title}
+              <small className="cell-note">{e.dresscode.note}</small>
+            </dd>
           </div>
           <div className="cell is-wide">
             <dt>Place</dt>

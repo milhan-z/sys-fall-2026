@@ -175,7 +175,10 @@ export const site = {
     start: "2026-12-19T12:30:00+07:00",
     end: "2026-12-19T16:10:00+07:00",
     place: "Tower 2 ITS, 11th floor",
-    dresscode: "Announced soon", // MOCK
+    dresscode: {
+      title: "Main Character Energy",
+      note: "Dresses, suits, traditional wear, or anything that makes you feel like the main character!",
+    },
     aspiration: "Send off the Fall 2026 students properly",
     traits: [
       { label: "Live band", emotion: "energized" },
@@ -216,21 +219,18 @@ export const site = {
   },
 
   memories: {
-    // MOCK: the photos are still being collected. Each album borrows its
-    // flashback slide's art for the cover. Add real photos like
-    // { src: "/images/gallery/jcc/01.jpg", caption: "Ice breakers" }; an
-    // entry without src shows as an empty frame.
+    // Photos from the committee's documentation folder. Each photo has a
+    // smaller copy beside it (01.webp and 01-sm.webp) for the album grid. An
+    // album with a cover photo shows it on its card; one without borrows its
+    // flashback slide's art. An entry without src shows as an empty frame.
     albums: [
       {
         id: "oweek",
         title: "O-Week",
         tint: "#f2a21b",
-        photos: [
-          { caption: "Registration day" },
-          { caption: "First campus tour" },
-          { caption: "Welcome dance" },
-          { caption: "Everyone's first group photo" },
-        ],
+        cover: "/images/gallery/oweek/cover.webp",
+        coverPos: "64% 50%",
+        photos: [{ src: "/images/gallery/oweek/01.webp" }, {}, {}, {}],
       },
       {
         id: "globalnight",
@@ -247,7 +247,14 @@ export const site = {
         id: "jcc",
         title: "JCC",
         tint: "#2f9e6a",
-        photos: [{ caption: "Ice breakers" }, { caption: "The spring pool" }, { caption: "Jamu tasting" }, { caption: "Gazebo naps" }],
+        cover: "/images/gallery/jcc/cover.webp",
+        coverPos: "50% 55%",
+        photos: [
+          { src: "/images/gallery/jcc/01.webp" },
+          { caption: "The Perfect Summer" },
+          { src: "/images/gallery/jcc/02.webp", caption: "Traditional Cakes" },
+          { src: "/images/gallery/jcc/04.webp", caption: "Bonfire Night!" },
+        ],
       },
       {
         id: "sports",
@@ -271,7 +278,7 @@ export const site = {
           { caption: "Frozen but happy" },
         ],
       },
-    ] as { id: string; title: string; tint: string; photos: { src?: string; caption?: string }[] }[],
+    ] as { id: string; title: string; tint: string; cover?: string; coverPos?: string; photos: { src?: string; caption?: string }[] }[],
   },
 
   rsvp: {

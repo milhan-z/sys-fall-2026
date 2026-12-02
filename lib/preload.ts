@@ -23,7 +23,8 @@ export function imageList(): string[] {
   if (site.art.lot) list.add(site.art.lot);
   list.add("/art/venue-map.webp");
   for (const k of Object.keys(UI_TYPE)) list.add(`/ui/${k}.webp`);
-  for (const a of site.memories.albums) for (const p of a.photos) if (p.src) list.add(p.src);
+  // Album covers only: the photos inside load when an album opens.
+  for (const a of site.memories.albums) if (a.cover) list.add(a.cover);
   return [...list];
 }
 
