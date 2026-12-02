@@ -128,7 +128,7 @@ export default function Memories() {
                 key={a.id}
                 className="album"
                 onClick={() => show(a)}
-                aria-label={`${a.title} album, ${i + 1} of ${albums.length}${filled ? `, ${filled} photos` : ""}`}
+                aria-label={`${a.title} album, ${i + 1} of ${albums.length}${filled ? `, ${filled} ${filled === 1 ? "photo" : "photos"}` : ""}`}
               >
                 <span className="album-cover" aria-hidden="true">
                   {a.cover ? (
@@ -157,7 +157,9 @@ export default function Memories() {
                 <span className="album-body">
                   {filled > 0 && (
                     <span className="album-tags">
-                      <span className="tag">{filled} photos</span>
+                      <span className="tag">
+                        {filled} {filled === 1 ? "photo" : "photos"}
+                      </span>
                     </span>
                   )}
                   <SimsType k={a.id as UiTypeKey} className="album-title" />
