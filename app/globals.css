@@ -3422,7 +3422,8 @@ html[data-dialog] .hud {
 /* Dress code ideas: the panel sits on a second, tilted panel behind it,
    like the stacked menus in Create a Sim. Outfit pictures are portrait. */
 .dress-dialog {
-  padding: 12px 12px 0 0;
+  padding: 14px 14px 4px 0;
+  overflow: hidden;
 }
 .dress-stack {
   display: grid;
@@ -3434,7 +3435,7 @@ html[data-dialog] .hud {
   border-radius: 6px;
   background: color-mix(in srgb, var(--tint) 24%, #fff);
   box-shadow: 0 10px 30px -12px rgba(8, 14, 40, 0.5);
-  transform: translate(12px, -12px) rotate(1.6deg);
+  transform: translate(10px, -10px) rotate(1.2deg);
 }
 .dress-sub {
   margin: 2px 0 0;
