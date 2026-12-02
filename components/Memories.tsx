@@ -224,7 +224,7 @@ export default function Memories() {
                       aria-label={`Open photo: ${p.caption ?? `${i + 1} of ${open.photos.length}`}`}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={p.src.replace(/\.webp$/, "-sm.webp")} alt="" loading="lazy" />
+                      <img src={p.src.replace(/\.webp$/, "-sm.webp")} alt="" decoding="async" />
                     </button>
                   ) : (
                     <span className="snap-empty" aria-hidden="true">
