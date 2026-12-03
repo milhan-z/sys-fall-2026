@@ -185,9 +185,7 @@ export const site = {
       ideas: [
         { src: "/images/dresscode/01.webp", caption: "Ruffled evening gown" },
         { src: "/images/dresscode/02.webp", caption: "Pinstripe suit" },
-        { src: "/images/dresscode/03.webp", caption: "Batik with a jeweled tailcoat" },
         { src: "/images/dresscode/04.webp", caption: "Lace kebaya and tuxedo jacket" },
-        { src: "/images/dresscode/05.webp", caption: "Batik, jabot and a red sash" },
         { src: "/images/dresscode/06.webp", caption: "Sharara set" },
         { src: "/images/dresscode/07.webp", caption: "Sherwani and shawl" },
       ] as { src?: string; caption?: string }[],
