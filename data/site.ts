@@ -178,11 +178,19 @@ export const site = {
     dresscode: {
       title: "Main Character Energy",
       note: "Dresses, suits, traditional wear, or anything that makes you feel like the main character!",
-      // Outfit ideas for the "Ideas" pop-up. Drop each picture in
-      // public/images/dresscode/ and point an entry at it, for example
-      // { src: "/images/dresscode/01.webp", caption: "Batik and a blazer" }.
-      // An entry without src shows as an empty frame; add or remove entries freely.
-      ideas: [{}, {}, {}, {}, {}, {}] as { src?: string; caption?: string }[],
+      // Looks for the "Dress code ideas" character select. Each src is a
+      // full-body cut-out with a transparent background in public/images/dresscode/,
+      // with a round-portrait crop beside it named NN-face.webp.
+      // Entries without src are skipped.
+      ideas: [
+        { src: "/images/dresscode/01.webp", caption: "Ruffled evening gown" },
+        { src: "/images/dresscode/02.webp", caption: "Pinstripe suit" },
+        { src: "/images/dresscode/03.webp", caption: "Batik with a jeweled tailcoat" },
+        { src: "/images/dresscode/04.webp", caption: "Lace kebaya and tuxedo jacket" },
+        { src: "/images/dresscode/05.webp", caption: "Batik, jabot and a red sash" },
+        { src: "/images/dresscode/06.webp", caption: "Sharara set" },
+        { src: "/images/dresscode/07.webp", caption: "Sherwani and shawl" },
+      ] as { src?: string; caption?: string }[],
     },
     aspiration: "Send off the Fall 2026 students properly",
     traits: [

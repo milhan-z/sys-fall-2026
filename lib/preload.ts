@@ -26,6 +26,12 @@ export function imageList(): string[] {
   // Album covers and every album's grid thumbnails, so an album opens full.
   for (const a of site.memories.albums) if (a.cover) list.add(a.cover);
   for (const src of albumPhotos()) list.add(src.replace(/\.webp$/, "-sm.webp"));
+  // Dress code looks and their faces, so the character select opens ready.
+  for (const i of site.event.dresscode.ideas) {
+    if (!i.src) continue;
+    list.add(i.src);
+    list.add(i.src.replace(/\.webp$/, "-face.webp"));
+  }
   return [...list];
 }
 
