@@ -41,7 +41,10 @@ export default function DressIdeas() {
     const row = picks.current;
     const el = row?.children[cur] as HTMLElement | undefined;
     if (!row || !el) return;
-    row.scrollTo({ left: el.offsetLeft - (row.clientWidth - el.offsetWidth) / 2, behavior: "smooth" });
+    const r = row.getBoundingClientRect();
+    const b = el.getBoundingClientRect();
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    row.scrollBy({ left: b.left + b.width / 2 - (r.left + r.width / 2), behavior: calm ? "auto" : "smooth" });
   }, [cur, isOpen]);
 
   const show = () => {

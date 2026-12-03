@@ -3542,7 +3542,7 @@ html[data-dialog] .hud {
 .dress-picks {
   display: flex;
   justify-content: safe center;
-  gap: 10px;
+  gap: 8px;
   margin: 0 -16px;
   padding: 6px 0 8px;
   overflow-x: auto;
@@ -3553,15 +3553,15 @@ html[data-dialog] .hud {
 .dress-picks::after {
   content: "";
   flex: none;
-  width: 6px;
+  width: 8px;
 }
 .dress-picks::-webkit-scrollbar {
   display: none;
 }
 .dress-pick {
   flex: none;
-  width: 54px;
-  height: 54px;
+  width: 50px;
+  height: 50px;
   padding: 0;
   border: 0;
   border-radius: 50%;
