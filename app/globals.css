@@ -3429,6 +3429,8 @@ html[data-dialog] .hud {
 }
 .dress-stack {
   display: grid;
+  /* minmax(0, 1fr), not auto: an auto track grows to the face row's full width and pushed the card off narrow phones. */
+  grid-template-columns: minmax(0, 1fr);
 }
 .dress-stack > * {
   grid-area: 1 / 1;
@@ -3459,6 +3461,7 @@ html[data-dialog] .hud {
   background:
     radial-gradient(60% 45% at 50% 42%, rgba(255, 255, 255, 0.95), transparent 70%),
     linear-gradient(180deg, #c6ddf7 0%, #e4effb 58%, #d3e3f5 100%);
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   touch-action: pan-y;
   user-select: none;
 }
