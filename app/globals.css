@@ -3541,11 +3541,19 @@ html[data-dialog] .hud {
 /* The faces to pick from: round portraits, the picked one ringed in gold. */
 .dress-picks {
   display: flex;
+  justify-content: safe center;
   gap: 10px;
   margin: 0 -16px;
-  padding: 6px 16px 8px;
+  padding: 6px 0 8px;
   overflow-x: auto;
   scrollbar-width: none;
+}
+/* Spacers instead of side padding: a scroller drops its end padding, which clipped the last ring. */
+.dress-picks::before,
+.dress-picks::after {
+  content: "";
+  flex: none;
+  width: 6px;
 }
 .dress-picks::-webkit-scrollbar {
   display: none;
