@@ -343,7 +343,7 @@ export default function Rsvp() {
                 <h2 id="rsvp-title" className="dialog-title">
                   RSVP is closed
                 </h2>
-                <p className="dialog-text">We stopped taking replies on 13 December. Thanks to everyone who answered.</p>
+                <p className="dialog-text">We&apos;re not taking replies anymore. Thanks to everyone who answered.</p>
               </div>
             </div>
           </div>
