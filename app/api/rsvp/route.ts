@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { cleanRsvp, validateRsvp } from "@/lib/rsvp";
+import { site } from "@/data/site";
 
 export const runtime = "nodejs";
 
@@ -8,6 +9,10 @@ export const runtime = "nodejs";
  * web app in apps-script/Code.gs. The URL stays on the server (SHEETS_WEBAPP_URL).
  */
 export async function POST(req: Request) {
+  if (site.rsvp.closed) {
+    return NextResponse.json({ ok: false, error: "RSVP is closed." }, { status: 403 });
+  }
+
   let body: Record<string, unknown>;
   try {
     body = await req.json();

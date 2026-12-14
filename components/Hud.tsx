@@ -50,7 +50,15 @@ export default function Hud() {
           </span>
           <span className="mood-panel">
             <b>{happy ? "Happy" : sad ? "Sad" : "Fine"}</b>
-            <small>{happy ? "You're on the guest list" : sad ? "We\u2019ll miss you" : site.rsvp.deadlineShort}</small>
+            <small>
+              {happy
+                ? "You're on the guest list"
+                : sad
+                  ? "We\u2019ll miss you"
+                  : site.rsvp.closed
+                    ? site.rsvp.closedShort
+                    : site.rsvp.deadlineShort}
+            </small>
           </span>
         </a>
 

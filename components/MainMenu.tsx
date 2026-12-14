@@ -175,7 +175,7 @@ export default function MainMenu() {
           {rsvpName
             ? rsvpGoing
               ? `You're on the guest list, ${rsvpName.split(" ")[0]}. See you there.`
-              : `Thanks for letting us know, ${rsvpName.split(" ")[0]}. You can still change your answer.`
+              : `Thanks for letting us know, ${rsvpName.split(" ")[0]}.${site.rsvp.closed ? "" : " You can still change your answer."}`
             : guest
               ? `Sul sul, ${guest.split(" ")[0]}! You're invited to our farewell party for the Fall 2026 international students.`
               : s.tip}

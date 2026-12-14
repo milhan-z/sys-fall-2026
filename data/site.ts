@@ -292,8 +292,11 @@ export const site = {
   },
 
   rsvp: {
+    // Closed by the committee on 14 Dec: no new replies, no changed answers.
+    closed: true,
     deadlineLabel: "Reply by Sunday, 13 December",
     deadlineShort: "Reply by 13 December", // the mood badge, before they answer
+    closedShort: "RSVP is closed", // the mood badge once replies are closed
     fields: {
       name: "Full name",
       studyProgram: "Study program",

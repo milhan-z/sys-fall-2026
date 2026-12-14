@@ -92,7 +92,7 @@ export default function Rsvp() {
     requestAnimationFrame(() => document.getElementById("rsvp-name")?.focus());
   };
 
-  const open = going !== null && !rsvpName;
+  const open = going !== null && !rsvpName && !site.rsvp.closed;
   const close = () => {
     pop();
     setGoing(null);
@@ -238,6 +238,7 @@ export default function Rsvp() {
   }
 
   const firstName = rsvpName?.split(" ")[0];
+  const closed = site.rsvp.closed;
 
   return (
     <section ref={ref} id="rsvp" className="scene rsvp" data-in={inView} aria-labelledby="rsvp-title">
@@ -258,22 +259,24 @@ export default function Rsvp() {
                 </p>
               </div>
             </div>
-            <div className="after-actions">
-              <button
-                className="chip is-solid press"
-                onClick={() => {
-                  pop();
-                  setJustSent(false);
-                  setValues({ ...EMPTY, name: rsvpName ?? "" });
-                  setStep(0);
-                  setRsvpName(null);
-                  setGoing("Yes");
-                  requestAnimationFrame(() => document.getElementById("rsvp-name")?.focus());
-                }}
-              >
-                I can come after all
-              </button>
-            </div>
+            {!closed && (
+              <div className="after-actions">
+                <button
+                  className="chip is-solid press"
+                  onClick={() => {
+                    pop();
+                    setJustSent(false);
+                    setValues({ ...EMPTY, name: rsvpName ?? "" });
+                    setStep(0);
+                    setRsvpName(null);
+                    setGoing("Yes");
+                    requestAnimationFrame(() => document.getElementById("rsvp-name")?.focus());
+                  }}
+                >
+                  I can come after all
+                </button>
+              </div>
+            )}
           </div>
         ) : rsvpName ? (
           <div className="dialog slide from-below" aria-live="polite">
@@ -312,20 +315,36 @@ export default function Rsvp() {
                 Apple or Outlook
               </a>
               <ShareButton />
-              <button
-                className="chip press"
-                onClick={() => {
-                  pop();
-                  setJustSent(false);
-                  // keep their name, so changing the answer doesn't mean typing it again
-                  setValues({ ...EMPTY, name: rsvpName ?? "" });
-                  setStep(0);
-                  setGoing(null);
-                  setRsvpName(null);
-                }}
-              >
-                Change my answer
-              </button>
+              {!closed && (
+                <button
+                  className="chip press"
+                  onClick={() => {
+                    pop();
+                    setJustSent(false);
+                    // keep their name, so changing the answer doesn't mean typing it again
+                    setValues({ ...EMPTY, name: rsvpName ?? "" });
+                    setStep(0);
+                    setGoing(null);
+                    setRsvpName(null);
+                  }}
+                >
+                  Change my answer
+                </button>
+              )}
+            </div>
+          </div>
+        ) : closed ? (
+          <div className="dialog slide from-below">
+            <div className="dialog-head">
+              <span className="portrait" aria-hidden="true">
+                <Plumbob size={20} speed={90} bob={false} />
+              </span>
+              <div>
+                <h2 id="rsvp-title" className="dialog-title">
+                  RSVP is closed
+                </h2>
+                <p className="dialog-text">We stopped taking replies on 13 December. Thanks to everyone who answered.</p>
+              </div>
             </div>
           </div>
         ) : (
